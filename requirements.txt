@@ -1,4 +1,9 @@
-streamlit
+streamlit>=1.68
 pandas
 openpyxl
+openai
+pypdf
+beautifulsoup4
 requests
+numpy
+# chromadb/faiss-cpu gerekmez: yerleşik numpy vektör deposu kullanılır.

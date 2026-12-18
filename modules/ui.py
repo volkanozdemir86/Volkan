@@ -15,6 +15,12 @@ RISK_ROZET = {"Kritik": "🔴 Kritik", "Yüksek": "🟠 Yüksek", "Orta": "🟡 
 
 CSS = """
 <style>
+#MainMenu {visibility: hidden;}
+header {visibility: hidden;}
+footer {visibility: hidden;}
+[data-testid="stToolbar"] {visibility: hidden;}
+[data-testid="stDecoration"] {visibility: hidden;}
+
 .hero {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #6d28d9 85%, #db2777 100%);
     color: #fff;
@@ -227,8 +233,6 @@ def _altin_bilgisi(usd_try: float) -> float:
 
 # ============================================================ hoşgeldin ekranı
 def hoşgeldin() -> None:
-    import json as _json
-
     kur = _kur_bilgisi()
     usd_val, eur_val, gbp_val = kur["usd"], kur["eur"], kur["gbp"]
     altin_val = _altin_bilgisi(usd_val)
@@ -241,11 +245,11 @@ def hoşgeldin() -> None:
     vitrin_html = f"""
     <style>
       @keyframes dalga {{
-        0%   {{ transform: perspective(420px) rotateY(-7deg) skewY(0deg); }}
-        25%  {{ transform: perspective(420px) rotateY(5deg)  skewY(1.8deg); }}
-        50%  {{ transform: perspective(420px) rotateY(9deg)  skewY(0deg); }}
-        75%  {{ transform: perspective(420px) rotateY(-3deg) skewY(-1.8deg); }}
-        100% {{ transform: perspective(420px) rotateY(-7deg) skewY(0deg); }}
+        0%   {{ transform: perspective(520px) rotateY(-7deg) skewY(0deg); }}
+        25%  {{ transform: perspective(520px) rotateY(5deg)  skewY(1.8deg); }}
+        50%  {{ transform: perspective(520px) rotateY(9deg)  skewY(0deg); }}
+        75%  {{ transform: perspective(520px) rotateY(-3deg) skewY(-1.8deg); }}
+        100% {{ transform: perspective(520px) rotateY(-7deg) skewY(0deg); }}
       }}
       @keyframes isik {{
         0%   {{ background-position: 0% 50%; }}
@@ -258,7 +262,7 @@ def hoşgeldin() -> None:
         background: linear-gradient(125deg, #090d16 0%, #1e1b4b 48%, #3b0764 100%);
         border: 1px solid rgba(255,255,255,0.18);
         border-radius: 22px;
-        padding: 18px 26px;
+        padding: 20px 26px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -266,11 +270,12 @@ def hoşgeldin() -> None:
         box-shadow: 0 18px 36px rgba(9, 13, 22, 0.45);
         color: #fff;
       }}
-      .bayrak-blok {{ display:flex; align-items:center; gap:16px; }}
+      .bayrak-blok {{ display:flex; align-items:center; gap:20px; }}
       .bayrak-sarici {{
-        position: relative; width: 108px; height: 70px; border-radius: 8px; overflow: hidden;
-        box-shadow: 0 10px 22px rgba(0,0,0,0.6); animation: dalga 3.2s ease-in-out infinite;
-        border: 1px solid rgba(255,255,255,0.28);
+        position: relative; width: 185px; height: 120px; border-radius: 10px; overflow: hidden;
+        box-shadow: 0 14px 28px rgba(0,0,0,0.7), 0 0 18px rgba(251,191,36,0.25);
+        animation: dalga 3.2s ease-in-out infinite;
+        border: 2px solid rgba(251,191,36,0.55);
       }}
       .bayrak-sarici.osmanli {{ animation-delay: 0.7s; }}
       .dalga-golge {{
@@ -278,7 +283,7 @@ def hoşgeldin() -> None:
         background: linear-gradient(110deg, rgba(255,255,255,0) 15%, rgba(255,255,255,0.25) 32%, rgba(0,0,0,0.3) 50%, rgba(255,255,255,0.2) 68%, rgba(0,0,0,0.15) 85%);
         background-size: 200% 100%; animation: isik 3.2s ease-in-out infinite; pointer-events: none;
       }}
-      .bayrak-etiket {{ text-align:center; font-size:10px; font-weight:800; color:#cbd5e1; margin-top:5px; letter-spacing:0.6px; }}
+      .bayrak-etiket {{ text-align:center; font-size:13px; font-weight:800; color:#fbbf24; margin-top:7px; letter-spacing:1px; text-shadow:0 0 8px rgba(251,191,36,0.45); }}
       .orta-mesaj {{ text-align:center; flex:1; }}
       .orta-ust {{ font-size:11.5px; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; font-weight:800; margin-bottom:4px; }}
       .orta-baslik {{ font-size:24px; font-weight:900; letter-spacing:0.5px; color:#ffffff; text-shadow:0 2px 10px rgba(0,0,0,0.4); }}
@@ -429,78 +434,7 @@ def hoşgeldin() -> None:
       setInterval(kurAl, 30000);
     </script>
     """
-    components.html(vitrin_html, height=225)
-
-    # ---------- Canlı radyo (HLS destekli gerçek yayın oynatıcısı) ----------
-    # Not: TRT yayın adresleri zamanla değişebilir; değişirse aşağıdaki
-    # sözlükteki URL'leri güncellemeniz yeterlidir.
-    radyolar = {
-        "📻 TRT FM (Canlı Yayın)": "https://radio-trtcanlifm.live.trt.com.tr/master_720.m3u8",
-        "📻 TRT Radyo 1 (Haber)": "https://radio-trtradyo1.live.trt.com.tr/master_720.m3u8",
-        "🎶 TRT Nağme (TSM)": "https://radio-trtnagme.live.trt.com.tr/master_720.m3u8",
-        "🎵 TRT Türkü (THM)": "https://radio-trtturku.live.trt.com.tr/master_720.m3u8",
-        "📰 TRT Haber Radyo": "https://radio-trthaber.live.trt.com.tr/master_720.m3u8",
-    }
-    rc1, rc2 = st.columns([1.2, 2.8])
-    with rc1:
-        sec_radyo = st.selectbox("Canlı Radyo", list(radyolar.keys()),
-                                 label_visibility="collapsed", key="canli_radyo_sec")
-    sec_url = radyolar[sec_radyo]
-
-    radyo_html = """
-    <style>
-      body { margin:0; padding:0; background:transparent; font-family:'Segoe UI',sans-serif; }
-      .rp {
-        background: linear-gradient(135deg, #0b1220 0%, #1e1b4b 100%);
-        border: 1px solid rgba(251,191,36,0.35);
-        border-radius: 16px; padding: 12px 18px; color: #e2e8f0;
-      }
-      .rp-ust { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; letter-spacing:.5px; }
-      .rp-nokta { width:9px; height:9px; border-radius:50%; background:#4ade80; display:inline-block;
-                  box-shadow:0 0 10px #4ade80; animation: rpNabiz 1.2s infinite; }
-      @keyframes rpNabiz { 0%,100% { opacity:1; } 50% { opacity:.25; } }
-      audio { width:100%; margin-top:10px; height:34px; }
-      .rp-durum { font-size:11px; color:#94a3b8; margin-top:6px; }
-    </style>
-    <div class="rp">
-      <div class="rp-ust"><span class="rp-nokta"></span>__STATION__</div>
-      <audio id="rp-audio" controls autoplay></audio>
-      <div id="rp-durum" class="rp-durum">Yayına baglaniyor...</div>
-    </div>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
-    <script>
-      var kaynak = __URL__;
-      var audio = document.getElementById('rp-audio');
-      var durum = document.getElementById('rp-durum');
-      function bagla(src) {
-        if (window.Hls && window.Hls.isSupported()) {
-          var hls = new window.Hls({ maxBufferLength: 12 });
-          hls.loadSource(src);
-          hls.attachMedia(audio);
-          hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
-            audio.play().catch(function () {});
-            durum.textContent = 'Yayin acik — iyi dinlemeler.';
-          });
-          hls.on(window.Hls.Events.ERROR, function (ev, data) {
-            if (data && data.fatal) {
-              durum.textContent = 'Yayin alinamadi; asagidaki adresi yeni sekmede acabilirsiniz.';
-            }
-          });
-        } else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
-          audio.src = src;
-          audio.play().catch(function () {});
-          durum.textContent = 'Yayin acik — iyi dinlemeler.';
-        } else {
-          durum.textContent = 'Tarayiciniz HLS yayinini desteklemiyor.';
-        }
-      }
-      bagla(kaynak);
-    </script>
-    """.replace("__STATION__", sec_radyo).replace("__URL__", _json.dumps(sec_url))
-
-    with rc2:
-        components.html(radyo_html, height=140)
-    st.caption(f"Yayın adresi (gerekirse yeni sekmede açın): {sec_url}")
+    components.html(vitrin_html, height=265)
 
 
 def hero(baslik: str, alt: str = "") -> None:

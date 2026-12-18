@@ -200,10 +200,10 @@ def fis_df_olustur(fisler: list[dict], tarih: date, ayar: dict | None = None, ku
         temiz_aciklama = ortak.luca_ascii(mahiyet_detay).upper()[:48]
         for s in fis["satirlar"]:
             satirlar.append({
-                "Fi? No": fis_no, "Fi? Tarihi": tarih, "Fi? A??klama": temiz_aciklama,
+                "Fiş No": fis_no, "Fiş Tarihi": tarih, "Fiş Açıklama": temiz_aciklama,
                 "Hesap Kodu": s["kod"], "Evrak No": evrak_no_str, "Evrak Tarihi": tarih,
-                "Detay A??klama": temiz_aciklama, "Bor?": round(s["borc"], 2), "Alacak": round(s["alacak"], 2),
-                "Miktar": 0.0, "Belge T?r?": "MF", "Para Birimi": "TRY", "Kur": 0.0, "D?viz Tutar": 0.0, "TC/Vergi No": vkn_temiz,
+                "Detay Açıklama": temiz_aciklama, "Borç": round(s["borc"], 2), "Alacak": round(s["alacak"], 2),
+                "Miktar": 0.0, "Belge Türü": "MF", "Para Birimi": "TRY", "Kur": 0.0, "Döviz Tutar": 0.0, "TC/Vergi No": vkn_temiz,
             })
     return pd.DataFrame(satirlar, columns=FIS_SUTUNLARI), durum
 

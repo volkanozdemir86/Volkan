@@ -1,6 +1,9 @@
-"""Streamlit arayüzü: lüks kurumsal tema, 3B derinlikli bileşenler, ÜSTAD rehberi."""
+"""Streamlit arayüzü: tema, bileşenler, ÜSTAD denetmen rehberi ve ekranlar.
+
+Görsel kimlik `.streamlit/config.toml` üzerinden yönetilir. Arayüz özel CSS,
+kaplama HTML veya iframe kullanmadan Streamlit'in yerel temel öğeleriyle kurulur.
+"""
 from __future__ import annotations
-import streamlit.components.v1 as components
 
 from datetime import date
 
@@ -11,213 +14,30 @@ from . import analyzer, ayarlar, db, kurgan_motor, llm_client, ortak, rag
 from . import luca_entegrasyon as luca
 from . import surekli_ogrenme as ogren
 
-RISK_ROZET = {"Kritik": "🔴 Kritik", "Yüksek": "🟠 Yüksek", "Orta": "🟡 Orta", "Düşük": "🟢 Düşük"}
-
-CSS = """
-<style>
-#MainMenu {visibility: hidden;}
-header {visibility: hidden;}
-footer {visibility: hidden;}
-[data-testid="stToolbar"] {visibility: hidden;}
-[data-testid="stDecoration"] {visibility: hidden;}
-
-.stApp {
-    background: radial-gradient(circle at 15% 10%, #13203a 0%, #0a1020 55%, #05070d 100%);
-    background-attachment: fixed;
+_HERO_IKONLARI = {
+    "Kurgan Motoru": ":material/travel_explore:",
+    "Mizan Hâkimi": ":material/balance:",
+    "Luca Entegrasyonu": ":material/sync_alt:",
+    "Sürekli Öğrenme": ":material/school:",
+    "Mükellef Arşivi": ":material/folder_shared:",
 }
 
-/* ---- HERO (derinlikli) ---- */
-.hero {
-    background: linear-gradient(135deg, #101b33 0%, #16254a 55%, #1d2f5c 100%);
-    border: 1px solid rgba(212, 175, 55, 0.28);
-    border-left: 5px solid #d4af37;
-    color: #eef2f8;
-    padding: 24px 30px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 3px 10px rgba(212,175,55,0.10), inset 0 1px 0 rgba(255,255,255,0.06);
-}
-.hero h1 {
-    margin: 0;
-    font-size: 1.65rem;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #f3e7c2;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
-}
-.hero p {
-    margin: 6px 0 0;
-    color: #93a4c0;
-    font-size: 0.94rem;
-}
+_KURAL_SIL_ETIKETI = "Sil"
 
-/* ---- ÜSTAD ---- */
-.ustad-box {
-    background: linear-gradient(135deg, #0e1a30 0%, #14254a 100%);
-    border: 1px solid rgba(212,175,55,0.22);
-    border-left: 4px solid #d4af37;
-    border-radius: 10px;
-    padding: 16px 22px;
-    margin-bottom: 18px;
-    color: #dbe4f2;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
-}
-.ustad-title {
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: #e3c76a;
-    letter-spacing: 0.5px;
-    margin-bottom: 5px;
-}
-.ustad-text {
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: #b6c4dc;
-}
-
-/* ---- KARTLAR (cam efekti, derinlik) ---- */
-.kart {
-    background: linear-gradient(160deg, rgba(22,37,74,0.85) 0%, rgba(14,26,48,0.9) 100%);
-    border: 1px solid rgba(120,145,190,0.22);
-    border-radius: 12px;
-    padding: 18px 20px;
-    height: 100%;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-}
-.kart:hover {
-    transform: translateY(-4px);
-    border-color: rgba(212,175,55,0.55);
-    box-shadow: 0 22px 46px rgba(0,0,0,0.65), 0 0 20px rgba(212,175,55,0.18);
-}
-.kart h4 {
-    margin: 0 0 6px;
-    color: #f0d98a;
-    font-weight: 700;
-    font-size: 0.98rem;
-    letter-spacing: 0.3px;
-}
-.kart p {
-    margin: 0;
-    color: #a9b8d0;
-    font-size: 0.87rem;
-    line-height: 1.5;
-}
-
-/* ---- METRİK ---- */
-.metrik {
-    background: linear-gradient(155deg, #12203a 0%, #0c1528 100%);
-    border: 1px solid rgba(120,145,190,0.22);
-    border-radius: 12px;
-    padding: 16px 20px;
-    color: #dbe4f2;
-    box-shadow: 0 12px 28px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
-    transition: transform .25s ease, box-shadow .25s ease;
-}
-.metrik:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.65), 0 0 18px rgba(212,175,55,0.15);
-}
-.metrik .d {
-    font-size: 1.85rem;
-    font-weight: 800;
-    color: #f0d98a;
-    text-shadow: 0 2px 14px rgba(212,175,55,0.25);
-    font-variant-numeric: tabular-nums;
-}
-.metrik .e {
-    color: #8798b5;
-    font-size: 0.8rem;
-    letter-spacing: 0.4px;
-    margin-top: 3px;
-}
-
-/* ---- KENAR ÇUBUĞU ---- */
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #081020 0%, #0d1a33 100%);
-    border-right: 1px solid rgba(120,145,190,0.18);
-    box-shadow: inset -1px 0 0 rgba(255,255,255,0.03);
-}
-[data-testid="stSidebar"] * { color: #c4d0e4 !important; }
-[data-testid="stSidebar"] input,
-[data-testid="stSidebar"] [data-baseweb="select"] * {
-    color: #eef2f8 !important;
-    background: #0e1a30 !important;
-    border-color: rgba(120,145,190,0.3) !important;
-}
-
-/* ---- SEKMELER (altın çizgili, lüks) ---- */
-.stTabs [data-baseweb="tab-list"] {
-    gap: 10px;
-    background: linear-gradient(135deg, rgba(16,27,51,0.9) 0%, rgba(14,26,48,0.9) 100%);
-    padding: 12px 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(120,145,190,0.18);
-    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
-    flex-wrap: wrap;
-}
-.stTabs [data-baseweb="tab"] {
-    height: auto !important;
-    min-height: 48px !important;
-    padding: 12px 20px !important;
-    border-radius: 10px !important;
-    background: rgba(255,255,255,0.03) !important;
-    border: 1px solid rgba(120,145,190,0.18) !important;
-    color: #9fb0cd !important;
-    font-size: 0.96rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.3px !important;
-    transition: all 0.22s ease !important;
-}
-.stTabs [data-baseweb="tab"]:hover {
-    background: rgba(212,175,55,0.10) !important;
-    border-color: rgba(212,175,55,0.45) !important;
-    color: #f0d98a !important;
-    transform: translateY(-2px);
-}
-.stTabs [aria-selected="true"] {
-    background: linear-gradient(135deg, #1d2f5c 0%, #24397a 100%) !important;
-    color: #f3e7c2 !important;
-    border: 1px solid rgba(212,175,55,0.65) !important;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 16px rgba(212,175,55,0.2) !important;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.5) !important;
-}
-.stTabs [data-baseweb="tab-highlight"] { display: none !important; }
-
-/* ---- BUTONLAR ---- */
-.stButton button {
-    background: linear-gradient(135deg, #1a2a4d 0%, #223a6b 100%);
-    color: #f0e6c8;
-    border: 1px solid rgba(212,175,55,0.45);
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
-    transition: all 0.2s ease;
-}
-.stButton button:hover {
-    background: linear-gradient(135deg, #24397a 0%, #2f4a94 100%);
-    border-color: #d4af37;
-    color: #fff6d8;
-    transform: translateY(-1px);
-    box-shadow: 0 10px 22px rgba(0,0,0,0.55), 0 0 14px rgba(212,175,55,0.28);
-}
-
-/* ---- GENEL METİN ---- */
-h1, h2, h3, h4, h5, h6 { color: #eef2f8 !important; }
-p, li, .stMarkdown { color: #b6c4dc; }
-.stCaption, caption { color: #7f92b0 !important; }
-</style>
-"""
+_GECMIS_SUTUN_SIRASI = [
+    "mukellef", "donem", "dosya_adi", "risk_skoru", "bulgu_sayisi", "olusturma",
+]
 
 
 def tema() -> None:
-    st.markdown(CSS, unsafe_allow_html=True)
+    """Tema `.streamlit/config.toml` dosyasından uygulanır (geriye dönük uyumluluk)."""
+    return None
 
 
 # ============================================================ piyasa verileri
+@st.cache_data(ttl=300, show_spinner=False)
 def _kur_bilgisi() -> dict:
+    """USD/EUR/GBP -> TRY kurlarını birkaç ücretsiz kaynaktan sırayla dener."""
     import json as _json
     import urllib.request as _req
 
@@ -246,7 +66,9 @@ def _kur_bilgisi() -> dict:
     return {"usd": 0.0, "eur": 0.0, "gbp": 0.0}
 
 
+@st.cache_data(ttl=900, show_spinner=False)
 def _altin_bilgisi(usd_try: float) -> float:
+    """Gram altın fiyatını TL olarak döndürür (kaynaklar başarısızsa 0.0)."""
     import json as _json
     import urllib.request as _req
 
@@ -281,154 +103,38 @@ def hoşgeldin() -> None:
     usd_val, eur_val, gbp_val = kur["usd"], kur["eur"], kur["gbp"]
     altin_val = _altin_bilgisi(usd_val)
 
-    usd_s = f"{usd_val:.4f} ₺" if usd_val > 0 else "—"
-    eur_s = f"{eur_val:.4f} ₺" if eur_val > 0 else "—"
-    gbp_s = f"{gbp_val:.4f} ₺" if gbp_val > 0 else "—"
-    alt_s = f"{altin_val:.2f} ₺" if altin_val > 0 else "—"
+    def _fiyat(deger: float, basamak: int) -> str:
+        return f"{ortak.tr_bicim(deger, basamak)} ₺" if deger > 0 else "—"
 
-    vitrin_html = f"""
-    <style>
-      @keyframes ışıkKayması {{
-        0%   {{ background-position: -200% 50%; }}
-        100% {{ background-position: 200% 50%; }}
-      }}
-      @keyframes nefes {{
-        0%,100% {{ transform: translateZ(0) scale(1); }}
-        50%     {{ transform: translateZ(12px) scale(1.015); }}
-      }}
-      @keyframes inceParlama {{
-        0%,100% {{ box-shadow: 0 0 0 rgba(212,175,55,0.0), 0 18px 40px rgba(0,0,0,0.55); }}
-        50%     {{ box-shadow: 0 0 26px rgba(212,175,55,0.35), 0 22px 46px rgba(0,0,0,0.65); }}
-      }}
-      body {{ margin:0; padding:0; background:transparent; font-family:'Inter','Segoe UI',sans-serif; }}
-      .sahne {{
-        perspective: 1100px;
-      }}
-      .vitrin {{
-        position: relative;
-        background: linear-gradient(135deg, #0d1730 0%, #16254a 45%, #1f3266 100%);
-        border: 1px solid rgba(212,175,55,0.35);
-        border-radius: 16px;
-        padding: 24px 30px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 26px;
-        color: #eef2f8;
-        transform-style: preserve-3d;
-        box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 3px 10px rgba(212,175,55,0.12), inset 0 1px 0 rgba(255,255,255,0.07);
-        animation: inceParlama 6s ease-in-out infinite;
-        overflow: hidden;
-      }}
-      .vitrin::before {{
-        content: "";
-        position: absolute; inset: 0;
-        background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.07) 45%, transparent 60%);
-        background-size: 200% 100%;
-        animation: ışıkKayması 7s linear infinite;
-        pointer-events: none;
-      }}
-      .sol {{ display:flex; align-items:center; gap:20px; }}
-      .amblem {{
-        width: 70px; height: 70px;
-        border-radius: 14px;
-        background: linear-gradient(145deg, #1a2a52 0%, #0d1730 100%);
-        border: 1.5px solid rgba(212,175,55,0.65);
-        display: flex; align-items: center; justify-content: center;
-        font-size: 26px; font-weight: 800; letter-spacing: 2px;
-        color: #f0d98a;
-        box-shadow: 0 10px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 14px rgba(212,175,55,0.15);
-        animation: nefes 5s ease-in-out infinite;
-      }}
-      .baslik-blok {{ }}
-      .ust-etiket {{
-        font-size: 10.5px; text-transform: uppercase; letter-spacing: 2.2px;
-        color: #c9a94a; font-weight: 700; margin-bottom: 5px;
-      }}
-      .ana-baslik {{
-        font-size: 23px; font-weight: 800; letter-spacing: 0.4px;
-        color: #ffffff; line-height: 1.2;
-        text-shadow: 0 2px 12px rgba(0,0,0,0.6);
-      }}
-      .alt-baslik {{
-        font-size: 12.5px; color: #93a4c0; margin-top: 4px;
-      }}
-      .sag {{ text-align: right; }}
-      .saat {{
-        font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums;
-        color: #f0d98a; letter-spacing: 1.5px; line-height: 1.05;
-        text-shadow: 0 2px 14px rgba(212,175,55,0.3);
-      }}
-      .tarih {{ font-size: 11.5px; color: #93a4c0; margin-top: 4px; font-weight: 600; }}
-      .kur-satir {{
-        margin-top: 12px;
-        display: flex; align-items: center; gap: 30px;
-        background: linear-gradient(135deg, #0a1226 0%, #142042 100%);
-        border: 1px solid rgba(212,175,55,0.28);
-        border-radius: 12px;
-        padding: 12px 20px;
-        font-size: 12.5px;
-        color: #b6c4dc;
-        box-shadow: 0 10px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
-      }}
-      .kur-item {{ display:flex; align-items:baseline; gap:7px; }}
-      .kur-ad {{ color: #8798b5; font-weight: 600; letter-spacing: 0.3px; }}
-      .kur-deger {{ color: #f0d98a; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }}
-      .kur-zaman {{ margin-left: auto; color: #7f92b0; font-size: 11px; }}
-    </style>
+    st.caption("Kurgan & Tek Düzen AI Denetim")
+    st.title("Volkan Özdemir", icon=":material/balance:")
+    st.caption("Mali denetim platformu · Tek Düzen Hesap Planı · E-Defter · Kurgan Denetim")
 
-    <div class="sahne">
-      <div class="vitrin">
-        <div class="sol">
-          <div class="amblem">VÖ</div>
-          <div class="baslik-blok">
-            <div class="ust-etiket">Mali Denetim Platformu</div>
-            <div class="ana-baslik">Volkan Özdemir</div>
-            <div class="alt-baslik">Tek Düzen Hesap Planı · E-Defter · Kurgan Denetim</div>
-          </div>
-        </div>
-        <div class="sag">
-          <div class="saat" id="canli-saat">--:--</div>
-          <div class="tarih" id="canli-tarih">Yükleniyor</div>
-        </div>
-      </div>
-
-      <div class="kur-satir">
-        <div class="kur-item"><span class="kur-ad">USD/TRY</span><span class="kur-deger">{usd_s}</span></div>
-        <div class="kur-item"><span class="kur-ad">EUR/TRY</span><span class="kur-deger">{eur_s}</span></div>
-        <div class="kur-item"><span class="kur-ad">GBP/TRY</span><span class="kur-deger">{gbp_s}</span></div>
-        <div class="kur-item"><span class="kur-ad">Gram Altın</span><span class="kur-deger">{alt_s}</span></div>
-        <div class="kur-zaman" id="kur-zaman">—</div>
-      </div>
-    </div>
-
-    <script>
-      function saatGuncelle() {{
-        const simdi = new Date();
-        document.getElementById('canli-saat').textContent = simdi.toLocaleTimeString('tr-TR', {{ hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }});
-        document.getElementById('canli-tarih').textContent = simdi.toLocaleDateString('tr-TR', {{
-          day: '2-digit', month: 'long', year: 'numeric', weekday: 'long'
-        }});
-      }}
-      saatGuncelle();
-      setInterval(saatGuncelle, 1000);
-      document.getElementById('kur-zaman').textContent = 'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR', {{ hour12: false, hour: '2-digit', minute: '2-digit' }});
-    </script>
-    """
-    components.html(vitrin_html, height=195)
+    k = st.columns(4)
+    k[0].metric("USD/TRY", _fiyat(usd_val, 4), border=True)
+    k[1].metric("EUR/TRY", _fiyat(eur_val, 4), border=True)
+    k[2].metric("GBP/TRY", _fiyat(gbp_val, 4), border=True)
+    k[3].metric("Gram altın", _fiyat(altin_val, 2), border=True)
+    if usd_val <= 0:
+        st.caption("Piyasa kaynaklarına şu an ulaşılamıyor; değerler birkaç dakika içinde yeniden denenecek.")
+    elif altin_val <= 0:
+        st.caption("Gram altın verisi şu an alınamıyor; diğer kurlar güncel.")
 
 
 def hero(baslik: str, alt: str = "") -> None:
-    st.markdown(f'<div class="hero"><h1>{baslik}</h1><p>{alt}</p></div>', unsafe_allow_html=True)
+    st.title(baslik, icon=_HERO_IKONLARI.get(baslik, ":material/analytics:"))
+    if alt:
+        st.caption(alt)
 
 
-def metrik(sutun, deger, etiket) -> None:
-    sutun.markdown(f'<div class="metrik"><div class="d">{deger}</div><div class="e">{etiket}</div></div>',
-                   unsafe_allow_html=True)
+def metrik(sutun, deger, etiket, yardim: str | None = None) -> None:
+    sutun.metric(etiket, deger, border=True, help=yardim)
 
 
 def kart(sutun, baslik, metin) -> None:
-    sutun.markdown(f'<div class="kart"><h4>{baslik}</h4><p>{metin}</p></div>', unsafe_allow_html=True)
+    with sutun.container(border=True, height="stretch"):
+        st.markdown(f"**{baslik}**")
+        st.markdown(metin)
 
 
 def _ustad_mizan_ozeti() -> str:
@@ -456,6 +162,7 @@ def _ustad_mizan_ozeti() -> str:
 
 
 def ustad_yonlendir(sayfa_kodu: str, ayar: dict | None = None) -> None:
+    """Her sayfada o anki duruma göre Kıdemli Denetmen ÜSTAD'ın yönlendirmesini gösterir."""
     m = st.session_state.get("mizan")
     df = st.session_state.get("bulgu_df")
     fis_df = st.session_state.get("fis_df")
@@ -465,84 +172,84 @@ def ustad_yonlendir(sayfa_kodu: str, ayar: dict | None = None) -> None:
     if sayfa_kodu == "genel":
         if m is None:
             mesaj = (
-                "Denetime başlamak için üstteki <b>Kurgan Motoru</b> sekmesine geçin ve Excel/CSV mizan dosyasını yükleyin. "
-                "Tüm hesaplar 1'den 999'a kadar Tek Düzen Hesap Planı hiyerarşisine göre taranacaktır."
+                "Denetime başlamak için **Kurgan ajanı** sekmesine geçin ve Excel veya CSV mizan dosyanızı yükleyin. "
+                "Tüm hesaplar 1'den 999'a kadar Tek Düzen Hesap Planı hiyerarşisine göre taranır."
             )
         else:
             kritik = int((df["Risk Seviyesi"] == "Kritik").sum()) if df is not None and not df.empty else 0
             mesaj = (
-                f"<b>{st.session_state.get('mizan_adi')}</b> mizanı açık. Toplam <b>{bulgu_sayisi}</b> bulgu "
-                f"(<b>{kritik} Kritik</b>) tespit edildi. Düzeltme sonrası görünüm için <b>Mizan Hâkimi</b> sekmesine geçin."
+                f"**{st.session_state.get('mizan_adi')}** mizanı açık. Toplam **{bulgu_sayisi}** bulgu "
+                f"(**{kritik} kritik**) tespit edildi. Düzeltme sonrası görünüm için **Mizan hâkimi** sekmesine geçin."
             )
 
     elif sayfa_kodu == "kurgan":
         if m is None:
             mesaj = (
-                "Mizan dosyanızı yükleyin ve <b>Denetimi Başlat</b> butonuna tıklayın. "
-                "AI analizi için kenar çubuğunda API anahtarınızın kayıtlı olması gerekir."
+                "Mizan dosyanızı yükleyin ve **Denetimi başlat** butonuna tıklayın. "
+                "AI analizi için kenar çubuğunda API anahtarının kayıtlı olması gerekir."
             )
         else:
             kritik = int((df["Risk Seviyesi"] == "Kritik").sum()) if df is not None and not df.empty else 0
             yuksek = int((df["Risk Seviyesi"] == "Yüksek").sum()) if df is not None and not df.empty else 0
             mesaj = (
-                f"Tarama tamamlandı. <b>{kritik} Kritik</b>, <b>{yuksek} Yüksek</b> riskli kalem tespit edildi. "
-                f"Bulgu tablosunu gözden geçirin; değişiklikleri kalıcı kural olarak öğretebilirsiniz."
+                f"Tarama tamamlandı. **{kritik} kritik**, **{yuksek} yüksek** riskli kalem tespit edildi. "
+                "Bulgu tablosunu gözden geçirin; değişiklikleri kalıcı kural olarak öğretebilirsiniz."
             )
 
     elif sayfa_kodu == "hakim":
         mesaj = (
-            "Mizan kod hiyerarşisine göre renklendirildi. <b>Kırmızı ve turuncu satırlar</b> TDHP'ye aykırı kalemleri gösterir. "
-            "Düzeltme sonrası borç/alacak/bakiye sütunlarından 191/391 KDV ve hazır değerlerin durumunu kontrol edin."
+            "Mizan kod hiyerarşisine göre renklendirildi. **Kırmızı ve turuncu satırlar** TDHP'ye aykırı kalemleri gösterir. "
+            "Düzeltme sonrası borç, alacak ve bakiye sütunlarından 191/391 KDV ile hazır değerlerin durumunu kontrol edin."
         )
 
     elif sayfa_kodu == "luca":
         if yeni_h and fis_df is None:
             mesaj = (
-                "Önce <b>Luca_Hesap_Plani_Aktarimi.csv</b> dosyasını indirip Luca'ya aktarın. "
-                "Ardından <b>Fişleri Oluştur</b> butonuna basarak mahsup fişlerini üretin."
+                "Önce **Luca hesap planı aktarımı** bölümündeki CSV dosyasını indirip Luca'ya aktarın. "
+                "Ardından **Fişleri oluştur** butonuna basarak mahsup fişlerini üretin."
             )
         elif fis_df is not None:
             mesaj = (
-                f"Toplam <b>{fis_df['Fiş No'].nunique()} adet</b> mahsup fişi hazır. "
-                f"<b>Luca_Fis_Aktarimi.xlsx</b> dosyasını indirip aktarabilirsiniz."
+                f"Toplam **{fis_df['Fiş No'].nunique()} adet** mahsup fişi hazır. "
+                "**Luca fiş aktarımı** bölümünden Excel veya CSV dosyasını indirip aktarabilirsiniz."
             )
         else:
             mesaj = (
-                "Mükellef adı ve Vergi/TC numarasını kontrol edip <b>Fişleri Oluştur</b> butonuna basın. "
-                "Açıklamalar vergi incelemesi ve Kurgan kriterlerine uyumlu hazırlanacaktır."
+                "Mükellef adı ve vergi/TC kimlik numarasını kontrol edip **Fişleri oluştur** butonuna basın. "
+                "Açıklamalar vergi incelemesi ve Kurgan kriterlerine uygun hazırlanır."
             )
 
     elif sayfa_kodu == "ogren":
         mesaj = (
             "Öğretilen kalıcı kurallar burada listelenir. Her kural sonraki denetimlerde otomatik uygulanır; "
-            "hatalı olduğunu düşündüğünüz kuralı silebilirsiniz."
+            "artık geçerli olmayan bir kuralı tablodaki **Sil** butonuyla kaldırabilirsiniz."
+        )
+
+    elif sayfa_kodu == "gecmis":
+        mesaj = (
+            "Kayıtlı denetimleri burada inceleyebilir, bulgu tablosunu indirebilir veya kaydı silebilirsiniz. "
+            "Yeni bir denetim için **Kurgan ajanı** sekmesini kullanın."
         )
 
     else:
         mesaj = "Size nasıl yardımcı olabilirim?"
 
-    st.markdown(
-        f'<div class="ustad-box">'
-        f'<div class="ustad-title">ÜSTAD · Kıdemli YMM & Denetim Rehberi</div>'
-        f'<div class="ustad-text">{mesaj}</div>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
+    st.info(mesaj, icon=":material/school:", title="ÜSTAD · Kıdemli YMM ve denetim rehberi")
 
-    with st.expander("ÜSTAD'a Danış", expanded=False):
+    with st.expander("ÜSTAD'a danış", icon=":material/forum:", expanded=False):
         st.session_state.setdefault("ustad_gecmis", [])
         for rol, icerik in st.session_state["ustad_gecmis"][-6:]:
             kim = "**Siz:**" if rol == "user" else "**ÜSTAD:**"
             st.markdown(f"{kim} {icerik}")
 
-        c_soru, c_btn = st.columns([5, 1])
+        c_soru, c_btn = st.columns([5, 1], vertical_alignment="bottom")
         soru = c_soru.text_input(
-            "Sorunuzu yazın",
-            placeholder="Örn: 108 kredi kartı alacak bakiyesini nasıl kapatmalıyız?",
+            "ÜSTAD'a sorunuzu yazın",
+            placeholder="Örn. 108 kredi kartı alacak bakiyesini nasıl kapatmalıyız?",
             key=f"ustad_input_{sayfa_kodu}",
             label_visibility="collapsed",
         )
-        if c_btn.button("Sor", key=f"ustad_btn_{sayfa_kodu}", width="stretch") and soru.strip():
+        if c_btn.button("Sor", key=f"ustad_btn_{sayfa_kodu}", icon=":material/send:", width="stretch") and soru.strip():
             st.session_state["ustad_gecmis"].append(("user", soru.strip()))
             if ayar and llm_client.hazir_mi(ayar):
                 sistem = (
@@ -585,11 +292,12 @@ def kenar_cubugu() -> dict:
                  ("ayar_kasa", float(kayitli["kasa_limiti"]))):
         st.session_state.setdefault(k, v)
     sb = st.sidebar
-    sb.markdown("### AI Ayarları")
+    sb.header("AI ayarları", icon=":material/tune:", divider=False)
+    sb.caption("ÜSTAD ve denetim ajanı için sağlayıcı bağlantısı.")
     sb.selectbox("Sağlayıcı", list(ayarlar.SAGLAYICILAR), key="ayar_saglayici", on_change=_saglayici_degisti)
     sb.caption(ayarlar.SAGLAYICILAR[st.session_state["ayar_saglayici"]]["not"])
-    sb.text_input("API Adresi", key="ayar_adres")
-    sb.text_input("API Anahtarı", key="ayar_anahtar", type="password")
+    sb.text_input("API adresi", key="ayar_adres")
+    sb.text_input("API anahtarı", key="ayar_anahtar", type="password")
     sb.text_input("Model", key="ayar_model")
     sb.slider("Sıcaklık", 0.0, 1.0, key="ayar_sicaklik", step=0.05)
     sb.checkbox("AI desteğini kullan", key="ayar_ai")
@@ -599,15 +307,34 @@ def kenar_cubugu() -> dict:
             "sicaklik": st.session_state["ayar_sicaklik"], "ai_kullan": st.session_state["ayar_ai"],
             "kasa_limiti": st.session_state["ayar_kasa"]}
     c1, c2 = sb.columns(2)
-    if c1.button("Kaydet", width="stretch"):
+    if c1.button("Kaydet", key="ayar_kaydet", icon=":material/save:", width="stretch"):
         ayarlar.kaydet(ayar)
-        sb.success("Kaydedildi.")
-    if c2.button("Test Et", width="stretch"):
+        sb.success("Ayarlar kaydedildi.", icon=":material/check_circle:")
+    if c2.button("Test et", key="ayar_test", icon=":material/science:", width="stretch"):
         ok, mesaj = llm_client.baglanti_test(ayar)
         (sb.success if ok else sb.error)(mesaj)
-    sb.markdown("---")
-    sb.caption("ÜSTAD her ekranda mizan durumunu takip eder.")
+    sb.caption("ÜSTAD her ekranda mizan durumunu izler.")
     return ayar
+
+
+# ============================================================ ortak tablo ayarları
+def _gecmis_sutun_ayari() -> dict:
+    return {
+        "mukellef": st.column_config.TextColumn("Mükellef"),
+        "donem": st.column_config.TextColumn("Dönem"),
+        "dosya_adi": st.column_config.TextColumn("Dosya"),
+        "risk_skoru": st.column_config.NumberColumn("Risk skoru", format="%.1f"),
+        "bulgu_sayisi": st.column_config.NumberColumn("Bulgu", format="%d"),
+        "olusturma": st.column_config.TextColumn("Kayıt zamanı"),
+    }
+
+
+def _gecmis_goster(g: pd.DataFrame) -> pd.DataFrame:
+    goster = g.copy()
+    for sutun in ("mukellef", "donem", "dosya_adi", "olusturma"):
+        if sutun in goster.columns:
+            goster[sutun] = goster[sutun].fillna("").astype(str)
+    return goster
 
 
 # ============================================================ genel bakış
@@ -617,11 +344,10 @@ def sayfa_genel_bakis(ayar: dict | None = None) -> None:
 
     s = db.sayaclar()
     c = st.columns(4)
-    metrik(c[0], s.get("denetim", 0), "Tamamlanan Denetim")
-    metrik(c[1], s.get("bulgu", 0), "Tespit Edilen Bulgu")
-    metrik(c[2], s.get("kural", 0), "Öğrenilen Kural")
-    metrik(c[3], s.get("mevzuat", 0), "Mevzuat Kaynağı")
-    st.write("")
+    metrik(c[0], s.get("denetim", 0), "Denetim sayısı")
+    metrik(c[1], s.get("bulgu", 0), "Bulgu sayısı")
+    metrik(c[2], s.get("kural", 0), "Öğrenilen kural")
+    metrik(c[3], s.get("mevzuat", 0), "Mevzuat kaynağı")
 
     m = st.session_state.get("mizan")
     df_aktif = st.session_state.get("bulgu_df")
@@ -629,94 +355,133 @@ def sayfa_genel_bakis(ayar: dict | None = None) -> None:
         rapor = kurgan_motor.ajan_tam_uygunluk_denetimi(
             m, df_aktif, st.session_state.get("duzeltmeler", {}), st.session_state.get("yeni_hesaplar", {})
         )
-        st.subheader(f"Aktif Mizan: {st.session_state.get('mizan_adi', '')}")
+        st.subheader(f"Aktif mizan: {st.session_state.get('mizan_adi', '')}", icon=":material/description:")
         a1, a2, a3, a4 = st.columns(4)
-        metrik(a1, f"{kurgan_motor.risk_skoru(df_aktif):.0f}/100", "Kurgan Risk Skoru")
-        metrik(a2, f"{rapor['duzeltilen_fis_sayisi']} Fiş", "Otomatik Mahsup")
-        metrik(a3, f"{rapor['cari_oran']}", "Cari Oran")
+        metrik(a1, f"{kurgan_motor.risk_skoru(df_aktif):.0f}/100", "Risk skoru")
+        metrik(a2, f"{rapor['duzeltilen_fis_sayisi']} fiş", "Otomatik mahsup")
+        metrik(a3, f"{rapor['cari_oran']}", "Cari oran")
         metrik(a4, f"{rapor['kaldirac']}", "Kaldıraç")
-        st.write("")
 
         g_sol, g_sag = st.columns([3, 2])
         with g_sol:
-            st.markdown("##### Hesap Gruplarına Göre Bulgu Dağılımı")
-            if not df_aktif.empty:
-                grup_adlari = {
-                    "1": "1 Dönen Varlıklar", "2": "2 Duran Varlıklar",
-                    "3": "3 Kısa Vadeli Borç", "4": "4 Uzun Vadeli Borç",
-                    "5": "5 Özkaynaklar", "6": "6 Gelir Tablosu",
-                    "7": "7 Maliyet Hesapları", "9": "9 Nazım Hesaplar",
-                }
-                g_seri = df_aktif["Hesap Kodu"].astype(str).str.strip().str[0].map(grup_adlari).fillna("Diğer")
-                g_sayim = g_seri.value_counts().rename_axis("Hesap Grubu").reset_index(name="Bulgu")
-                st.bar_chart(g_sayim.set_index("Hesap Grubu"), height=230, color="#d4af37")
-            else:
-                st.success("Riskli bulgu yok.")
+            with st.container(border=True, height="stretch"):
+                st.markdown("**Hesap gruplarına göre bulgu dağılımı**")
+                if not df_aktif.empty:
+                    grup_adlari = {
+                        "1": "1 Dönen Varlıklar", "2": "2 Duran Varlıklar",
+                        "3": "3 Kısa Vadeli Borç", "4": "4 Uzun Vadeli Borç",
+                        "5": "5 Özkaynaklar", "6": "6 Gelir Tablosu",
+                        "7": "7 Maliyet Hesapları", "9": "9 Nazım Hesaplar",
+                    }
+                    g_seri = df_aktif["Hesap Kodu"].astype(str).str.strip().str[0].map(grup_adlari).fillna("Diğer")
+                    g_sayim = g_seri.value_counts().rename_axis("Hesap Grubu").reset_index(name="Bulgu")
+                    en_yuksek = g_sayim.iloc[0]
+                    st.bar_chart(
+                        g_sayim.set_index("Hesap Grubu"),
+                        height=240,
+                        color="#E3C16F",
+                        alt=(
+                            "Hesap gruplarına göre bulgu sayısı; en fazla bulgu "
+                            f"{en_yuksek['Hesap Grubu']} grubunda ({int(en_yuksek['Bulgu'])})."
+                        ),
+                    )
+                else:
+                    st.caption("Riskli bulgu yok.")
 
         with g_sag:
-            st.markdown("##### E-Defter & Banka Uygunluk")
-            edef_durum = "Hazır" if rapor["edefter_uygun"] else "Manuel Kayıt Bekliyor"
-            ozet = [
-                f"Taranan Hesap: {rapor['toplam_hesap']} ({rapor['detay_hesap_sayisi']} muavin)",
-                f"Kalan Ters Bakiye: {rapor['ters_kalan_sayisi']}",
-                f"KDV & Maliyet Açığı: {rapor['kdv_kalan_sayisi'] + rapor['maliyet_kalan_sayisi']}",
-                f"E-Defter Uygunluk: {edef_durum}",
-            ]
-            st.info("\n\n".join(ozet))
+            with st.container(border=True, height="stretch"):
+                st.markdown("**E-Defter ve banka uygunluğu**")
+                edef_rozet = (
+                    ":green-badge[Hazır]" if rapor["edefter_uygun"] else ":orange-badge[Manuel kayıt bekliyor]"
+                )
+                banka_rozet = (
+                    ":green-badge[Uygun]"
+                    if rapor.get("banka_uygun")
+                    else ":orange-badge[Kaldıraç sınırda]"
+                )
+                st.markdown(
+                    f"- Taranan hesap: **{rapor['toplam_hesap']}** ({rapor['detay_hesap_sayisi']} muavin)\n"
+                    f"- Kalan ters bakiye: **{rapor['ters_kalan_sayisi']}**\n"
+                    f"- KDV ve maliyet açığı: **{rapor['kdv_kalan_sayisi'] + rapor['maliyet_kalan_sayisi']}**\n"
+                    f"- E-Defter uygunluğu: {edef_rozet}\n"
+                    f"- Banka uygunluğu: {banka_rozet}"
+                )
 
-    st.subheader("2026 Mevzuat Hatırlatmaları")
-    k = st.columns(4)
-    kart(k[0], "Kasa & 131 Adat", "Dönem sonu atıl kasa ve ortak cari hesapları sıfırlanmalı, emsal faiz faturalandırılmalıdır.")
-    kart(k[1], "Binek Oto %30 KKEG", "GVK md. 40 uyarınca yakıt, bakım ve amortisman giderlerinin %30'u 950/951 nazımda izlenmelidir.")
-    kart(k[2], "Finansman Kısıtlaması", "Yabancı kaynağı özkaynağı aşan firmalarda 780 giderlerinin %10'u KKEG dikkate alınmalıdır.")
-    kart(k[3], "E-Defter Berat Kontrolü", "191/391 KDV ve 6xx/7xx kapanış kayıtları tamamlanmadan GİB beratı oluşturulmamalıdır.")
-    st.write("")
+    st.subheader("2026 mevzuat hatırlatmaları", icon=":material/event_note:")
+    kU0, kU1 = st.columns(2)
+    kart(kU0, "Kasa ve 131 adat", "Dönem sonu atıl kasa ve ortak cari hesapları sıfırlanmalı, emsal faiz faturalandırılmalıdır.")
+    kart(kU1, "Binek oto %30 KKEG", "GVK md. 40 uyarınca yakıt, bakım ve amortisman giderlerinin %30'u 950/951 nazım hesaplarında izlenmelidir.")
+    kA0, kA1 = st.columns(2)
+    kart(kA0, "Finansman kısıtlaması", "Yabancı kaynağı özkaynağı aşan firmalarda 780 giderlerinin %10'u KKEG dikkate alınmalıdır.")
+    kart(kA1, "E-Defter berat kontrolü", "191/391 KDV ve 6xx/7xx kapanış kayıtları tamamlanmadan GİB beratı oluşturulmamalıdır.")
 
-    st.subheader("Son Denetimler")
-    g = db.gecmis().head(8)
+    st.subheader("Son denetimler", icon=":material/history:")
+    g = db.gecmis()
     if g.empty:
-        st.info("Henüz kayıtlı denetim yok. İlk denetim için **Kurgan Motoru** sekmesine geçin.")
+        st.caption("Henüz kayıtlı denetim yok. İlk denetim için Kurgan ajanı sekmesine geçin.")
     else:
-        st.dataframe(g, width="stretch", hide_index=True)
+        g_goster = _gecmis_goster(g.head(8))
+        st.dataframe(
+            g_goster,
+            width="stretch",
+            hide_index=True,
+            column_order=_GECMIS_SUTUN_SIRASI,
+            column_config=_gecmis_sutun_ayari(),
+            alt=(
+                f"Son {len(g_goster)} denetim kaydı: mükellef, dönem, dosya adı, risk skoru, "
+                "bulgu sayısı ve kayıt zamanı."
+            ),
+        )
 
 
 # ============================================================ kurgan motoru
 def _bulgu_goster(ayar):
     df = st.session_state["bulgu_df"]
     d = st.session_state["denge"]
+    bos = df.empty
+    kritik = 0 if bos else int((df["Risk Seviyesi"] == "Kritik").sum())
+    yuksek = 0 if bos else int((df["Risk Seviyesi"] == "Yüksek").sum())
+    orta = 0 if bos else int((df["Risk Seviyesi"] == "Orta").sum())
+
     c = st.columns(5)
-    metrik(c[0], len(df), "Toplam Bulgu")
-    metrik(c[1], int((df["Risk Seviyesi"] == "Kritik").sum()), "Kritik")
-    metrik(c[2], int((df["Risk Seviyesi"] == "Yüksek").sum()), "Yüksek")
-    metrik(c[3], int((df["Risk Seviyesi"] == "Orta").sum()), "Orta")
-    metrik(c[4], f"{kurgan_motor.risk_skoru(df):.0f}/100", "Risk Skoru")
-    st.write("")
+    metrik(c[0], len(df), "Bulgu")
+    metrik(c[1], kritik, "Kritik")
+    metrik(c[2], yuksek, "Yüksek")
+    metrik(c[3], orta, "Orta")
+    metrik(c[4], f"{kurgan_motor.risk_skoru(df):.0f}", "Risk skoru")
+
     if d["dengeli"]:
-        st.success(f"Mizan dengeli. Borç/Alacak toplamı: {ortak.tr_bicim(d['borc'])} TL")
+        st.success(f"Mizan dengeli. Borç ve alacak toplamı: {ortak.tr_bicim(d['borc'])} TL", icon=":material/check_circle:")
     else:
-        st.error(f"Mizan DENGESİZ. Fark: {ortak.tr_bicim(d['fark'])} TL")
+        st.error(f"Mizan dengesiz. Fark: {ortak.tr_bicim(d['fark'])} TL", icon=":material/error:")
     for u in st.session_state["mizan_uyari"]:
         st.caption(u)
     for h in st.session_state.get("ai_hata", []):
-        st.warning("AI uyarısı: " + h)
+        st.warning(f"AI uyarısı: {h}", icon=":material/warning:")
 
     rapor = kurgan_motor.ajan_tam_uygunluk_denetimi(
         st.session_state["mizan"], df, st.session_state.get("duzeltmeler", {}), st.session_state.get("yeni_hesaplar", {})
     )
-    st.markdown("#### Otonom TDHP Denetim Ajanı")
+    st.subheader("Otonom TDHP denetim ajanı", icon=":material/smart_toy:")
     a1, a2, a3, a4 = st.columns(4)
-    kart(a1, "TDHP Tarama", f"{rapor['toplam_hesap']} hesap tarandı.")
-    kart(a2, "Karşılık & Virman", f"{rapor['duzeltilen_fis_sayisi']} mahsup fişi oluşturuldu.")
-    kart(a3, "1-999 Otokontrol", f"Ters bakiye: {rapor['ters_kalan_sayisi']} | KDV/Maliyet açık: {rapor['kdv_kalan_sayisi'] + rapor['maliyet_kalan_sayisi']}")
-    kart(a4, "Nihai Uygunluk", f"Cari Oran: {rapor['cari_oran']} | Kaldıraç: {rapor['kaldirac']}")
-    st.write("")
+    kart(a1, "TDHP tarama", f"{rapor['toplam_hesap']} hesap tarandı.")
+    kart(a2, "Karşılık ve virman", f"{rapor['duzeltilen_fis_sayisi']} mahsup fişi oluşturuldu.")
+    kart(a3, "1-999 otokontrol", f"Ters bakiye: {rapor['ters_kalan_sayisi']} · KDV/maliyet açığı: {rapor['kdv_kalan_sayisi'] + rapor['maliyet_kalan_sayisi']}")
+    kart(a4, "Nihai uygunluk", f"Cari oran: {rapor['cari_oran']} · Kaldıraç: {rapor['kaldirac']}")
+
     eksik_listesi = rapor.get("fissiz_uyarilar", [])
     if rapor["edefter_uygun"] and rapor["banka_uygun"]:
-        st.success("Mizan E-Defter ve bankaya gönderilmeye tam uygundur.")
+        st.success("Mizan E-Defter'e ve bankaya gönderilmeye tam uygundur.", icon=":material/verified:")
     elif rapor["tdhp_uygun"] and not eksik_listesi:
-        st.warning(f"E-Deftere uygun / Banka kredi riski: Kaldıraç Oranı ({rapor['kaldirac']}) yüksek.")
+        st.warning(
+            f"E-Defter'e uygun; banka kredi riski: kaldıraç oranı ({rapor['kaldirac']}) yüksek.",
+            icon=":material/warning:",
+        )
     elif rapor["tdhp_uygun"] and eksik_listesi:
-        st.warning(f"TDHP hesapları kapatıldı ancak {len(eksik_listesi)} adet manuel kayıt eksik.")
+        st.warning(
+            f"TDHP hesapları kapatıldı ancak {len(eksik_listesi)} adet manuel kayıt eksik.",
+            icon=":material/warning:",
+        )
     else:
         nedenler = []
         if rapor.get("gelir_kalan_sayisi", 0) > 0:
@@ -728,49 +493,102 @@ def _bulgu_goster(ayar):
         if rapor.get("ters_kalan_sayisi", 0) > 0:
             nedenler.append(f"{rapor['ters_kalan_sayisi']} adet ters bakiye kalmış")
         if eksikler := rapor.get("fissiz_uyarilar", []):
-            nedenler.append("Belge/kayıt bekleyen bulgular: " + " | ".join(eksikler[:5]))
+            nedenler.append("Belge/kayıt bekleyen bulgular: " + " · ".join(eksikler[:5]))
         if rapor.get("kaldirac", 0) > 2.5:
-            nedenler.append(f"Kaldıraç Oranı ({rapor['kaldirac']}) yüksek")
-        st.warning("E-Defter / Banka onayı için tamamlanması gerekenler: " + " | ".join(nedenler))
+            nedenler.append(f"Kaldıraç oranı ({rapor['kaldirac']}) yüksek")
+        if not nedenler:
+            nedenler.append("TDHP uygunluk kontrolleri henüz tamamlanmadı")
+        st.warning(
+            "\n".join(f"- {n}" for n in nedenler),
+            icon=":material/warning:",
+            title="E-Defter / banka onayı için tamamlanması gerekenler",
+        )
 
-    st.markdown("#### Bulgu Tablosu")
-    st.caption("Alanları değiştirirseniz kalıcı kural olarak öğretebilirsiniz.")
+    st.subheader("Bulgu tablosu", icon=":material/edit_note:")
+    st.caption(
+        "Risk seviyesi, bulgu, dayanak, ceza türü ve çözüm kararını düzenleyebilirsiniz. "
+        "Değişiklikleri kalıcı kural olarak öğretebilirsiniz."
+    )
     duz = st.data_editor(
-        df, key="bulgu_editor", hide_index=True, width="stretch", num_rows="fixed",
+        df,
+        key="bulgu_editor",
+        hide_index=True,
+        width="stretch",
+        num_rows="fixed",
         disabled=["Bulgu No", "Hesap Kodu", "Hesap Adı", "Kaynak"],
-        column_config={"Risk Seviyesi": st.column_config.SelectboxColumn(options=kurgan_motor.RISKLER),
-                       "Detay Açıklama": st.column_config.TextColumn(width="large"),
-                       "Bulgu": st.column_config.TextColumn(width="large")})
+        column_config={
+            "Risk Seviyesi": st.column_config.SelectboxColumn(options=kurgan_motor.RISKLER),
+            "Detay Açıklama": st.column_config.TextColumn(width="large"),
+            "Bulgu": st.column_config.TextColumn(width="large"),
+        },
+        alt=(
+            f"Denetim bulguları tablosu: {len(df)} bulgu; {kritik} kritik, {yuksek} yüksek "
+            f"ve {orta} orta riskli kalem içeriyor."
+        ),
+    )
     st.session_state["bulgu_df"] = duz
     degisen = ogren.degisiklikleri_bul(st.session_state["bulgu_orj"], duz, "Bulgu No", ogren.BULGU_ALANLARI)
     if degisen:
-        st.success(f"{len(degisen)} alanda değişiklik algılandı.")
-    if st.button("Değişiklikleri Kalıcı Kural Olarak Öğret", key="ogren_bulgu", disabled=not bool(degisen)):
+        st.success(f"{len(degisen)} alanda değişiklik algılandı. Kalıcı kural olarak öğretmek için aşağıdaki butonu kullanın.")
+    if st.button(
+        "Değişiklikleri kalıcı kural olarak öğret",
+        key="ogren_bulgu",
+        icon=":material/school:",
+        disabled=not bool(degisen),
+    ):
         n = ogren.kaydet(degisen, "kurgan")
         st.session_state["bulgu_orj"] = duz.copy()
-        st.success(f"{n} kural kaydedildi.")
+        st.success(f"{n} kural kaydedildi; sonraki denetimlerde otomatik uygulanacak.")
 
     b1, b2 = st.columns(2)
-    b1.download_button("CSV İndir", duz.to_csv(index=False, sep=";").encode("utf-8-sig"),
-                       "Kurgan_Denetim_Sonucu.csv", "text/csv", width="stretch")
-    if b2.button("Geçmişe Kaydet", width="stretch"):
-        db.gecmis_ekle(st.session_state.get("muk_ad") or "Adsız mükellef", st.session_state.get("muk_donem", ""),
-                       st.session_state.get("mizan_adi", ""), kurgan_motor.risk_skoru(duz), duz)
-        st.success("Denetim geçmişe kaydedildi.")
+    b1.download_button(
+        "CSV indir",
+        duz.to_csv(index=False, sep=";").encode("utf-8-sig"),
+        "Kurgan_Denetim_Sonucu.csv",
+        "text/csv",
+        icon=":material/download:",
+        width="stretch",
+    )
+    if b2.button("Geçmişe kaydet", icon=":material/archive:", width="stretch"):
+        db.gecmis_ekle(
+            st.session_state.get("muk_ad") or "Adsız mükellef",
+            st.session_state.get("muk_donem", ""),
+            st.session_state.get("mizan_adi", ""),
+            kurgan_motor.risk_skoru(duz),
+            duz,
+        )
+        st.success("Denetim geçmişe kaydedildi.", icon=":material/check_circle:")
 
 
 def sayfa_kurgan(ayar: dict) -> None:
     hero("Kurgan Motoru", "Mizan yükleyin; tüm hesaplar Tek Düzen Hesap Planı'na göre taranır.")
     ustad_yonlendir("kurgan", ayar)
-    dosya = st.file_uploader("Mizan dosyası (Excel / CSV)", type=["xlsx", "xls", "xlsm", "csv"], key="mizan_dosya")
-    ai_acik = st.checkbox("AI ile tam mizan okuma",
-                          value=llm_client.hazir_mi(ayar), disabled=not llm_client.hazir_mi(ayar),
-                          help="Kenar çubuğunda API anahtarı girili ve 'AI desteğini kullan' işaretli olmalıdır.")
-    if st.button("Denetimi Başlat", type="primary", disabled=dosya is None):
+    ai_hazir = llm_client.hazir_mi(ayar)
+    with st.container(border=True):
+        dosya = st.file_uploader(
+            "Mizan dosyası (Excel veya CSV)",
+            type=["xlsx", "xls", "xlsm", "csv"],
+            key="mizan_dosya",
+            help="Tek Düzen Hesap Planı hesap kodlarını içeren mizan dosyanızı seçin.",
+        )
+        ai_acik = st.checkbox(
+            "AI ile tam mizan okuma",
+            value=ai_hazir,
+            disabled=not ai_hazir,
+            help="Kenar çubuğunda API anahtarı girili ve 'AI desteğini kullan' işaretli olmalıdır.",
+        )
+        baslat = st.button(
+            "Denetimi başlat",
+            type="primary",
+            icon=":material/play_arrow:",
+            disabled=dosya is None,
+            width="stretch",
+        )
+    if baslat:
         try:
             m = analyzer.mizan_oku(dosya.getvalue(), dosya.name)
         except Exception as e:
-            st.error(f"Mizan okunamadı: {e}")
+            st.error(f"Mizan okunamadı: {e}", icon=":material/error:")
             return
         df, duzeltmeler, motor = kurgan_motor.denetle(m, ayar)
         ai_hatalar = []
@@ -792,7 +610,7 @@ def sayfa_kurgan(ayar: dict) -> None:
     if st.session_state.get("bulgu_df") is not None:
         _bulgu_goster(ayar)
     else:
-        st.info("Başlamak için mizan dosyası yükleyip Denetimi Başlat'a basın.")
+        st.caption("Henüz denetim yapılmadı. Mizan dosyanızı yükleyip Denetimi başlat butonuna basın.")
 
 
 # ============================================================ mizan hâkimi
@@ -802,11 +620,26 @@ def _mh_bakiye(m, kodlar, taraf="borc"):
     return float(alt["bakiye"].sum()) if taraf == "borc" else float(-alt["bakiye"].sum())
 
 
+def _mizan_satirlarini_renklendir(row):
+    durum = row["Denetim Durumu"]
+    renk_haritasi = {
+        "Kritik": "background-color: #3B1D24; color: #FECACA; font-weight: 600;",
+        "Yüksek": "background-color: #3A2A18; color: #FED7AA; font-weight: 600;",
+        "Orta": "background-color: #33301A; color: #FDE68A;",
+        "Düşük": "background-color: #152A40; color: #BFDBFE;",
+        "Yeni Hesap": "background-color: #123326; color: #A7F3D0; font-weight: 600;",
+    }
+    stil = renk_haritasi.get(durum, "")
+    if row["Seviye"] in ("Ana Grup", "Ana Hesap") and not stil:
+        stil = "background-color: #1B2740; color: #E6EDF7; font-weight: 700;"
+    return [stil] * len(row)
+
+
 def sayfa_mizan_hakimi(ayar: dict) -> None:
     hero("Mizan Hâkimi", "Kod hiyerarşisi denetimi ve düzeltme sonrası mizan görünümü.")
     ustad_yonlendir("hakim", ayar)
     if st.session_state.get("mizan") is None:
-        st.info("Önce Kurgan Motoru sekmesinde bir mizan denetleyin.")
+        st.info("Önce Kurgan ajanı sekmesinde bir mizan denetleyin.", icon=":material/info:")
         return
 
     m = st.session_state["mizan"]
@@ -814,17 +647,18 @@ def sayfa_mizan_hakimi(ayar: dict) -> None:
     duzeltmeler = st.session_state.get("duzeltmeler", {})
     yeni_hesaplar = st.session_state.get("yeni_hesaplar", {})
 
-    st.subheader("Canlı Mizan Denetimi")
+    st.subheader("Canlı mizan denetimi", icon=":material/table_view:")
     sim_df = kurgan_motor.mizan_hiyerarsi_ve_simulasyon(m, df_denetim, duzeltmeler, yeni_hesaplar)
 
-    f1, f2, f3 = st.columns([2, 2, 2])
+    f1, f2, f3 = st.columns([2.3, 2.8, 2.2], vertical_alignment="bottom")
     filtre_durum = f1.multiselect(
         "Duruma göre filtrele",
         ["Kritik", "Yüksek", "Orta", "Düşük", "Yeni Hesap", "Uygun"],
         default=["Kritik", "Yüksek", "Orta", "Düşük", "Yeni Hesap", "Uygun"],
+        key="mh_filtre_durum",
     )
-    sadece_yaprak = f2.checkbox("Sadece Muavin / Detay Hesapları", value=False)
-    arama = f3.text_input("Hesap Kodu / Adı Ara", placeholder="ör. 100, 120, KASA...")
+    sadece_yaprak = f2.checkbox("Sadece muavin hesaplar", value=False, key="mh_sadece_yaprak")
+    arama = f3.text_input("Hesap kodu veya adı ara", placeholder="ör. 100, 120, KASA...")
 
     goster_df = sim_df[sim_df["Denetim Durumu"].isin(filtre_durum)].copy()
     if sadece_yaprak:
@@ -836,23 +670,12 @@ def sayfa_mizan_hakimi(ayar: dict) -> None:
             | goster_df["Hesap Adı"].str.lower().str.contains(q, na=False)
         ]
 
-    def _satir_renklendir(row):
-        durum = row["Denetim Durumu"]
-        renk_haritasi = {
-            "Kritik": "background-color: #3a1a1a; color: #ffb0b0; font-weight: 600;",
-            "Yüksek": "background-color: #3a2a15; color: #ffd0a0; font-weight: 500;",
-            "Orta": "background-color: #333015; color: #f0e080;",
-            "Düşük": "background-color: #152a3a; color: #a0c8f0;",
-            "Yeni Hesap": "background-color: #153a20; color: #a0e0b0; font-weight: 600;",
-        }
-        stil = renk_haritasi.get(durum, "")
-        if row["Seviye"] in ("Ana Grup", "Ana Hesap") and not stil:
-            stil = "background-color: #16254a; font-weight: 600;"
-        return [stil] * len(row)
-
-    st.caption("Kırmızı: Kritik TDHP aykırılığı · Turuncu: Yüksek risk · Sarı: Orta risk · Yeşil: Yeni hesap")
+    st.caption(
+        "Renkler: kırmızı kritik TDHP aykırılığı · turuncu yüksek risk · sarı orta risk · "
+        "mavi düşük risk · yeşil düzeltme için açılan yeni hesap."
+    )
     st.dataframe(
-        goster_df.style.apply(_satir_renklendir, axis=1).format({
+        goster_df.style.apply(_mizan_satirlarini_renklendir, axis=1).format({
             "Mevcut Borç": "{:,.2f}",
             "Mevcut Alacak": "{:,.2f}",
             "Mevcut Bakiye": "{:,.2f}",
@@ -863,16 +686,19 @@ def sayfa_mizan_hakimi(ayar: dict) -> None:
         width="stretch",
         hide_index=True,
         height=460,
+        alt=(
+            f"Düzeltme öncesi ve sonrası mizan satırları: {len(goster_df)} hesap görüntüleniyor. "
+            "Risk durumu hem renkle hem Denetim Durumu sütunundaki metinle belirtilir."
+        ),
     )
 
     st.download_button(
-        "Öncesi / Sonrası Mizanı İndir (CSV)",
+        "Öncesi / sonrası mizanı indir (CSV)",
         sim_df.to_csv(index=False, sep=";").encode("utf-8-sig"),
         "Duzeltme_Sonrasi_Mizan_Karsilastirma.csv",
         "text/csv",
+        icon=":material/download:",
     )
-
-    st.markdown("---")
 
     rapor = kurgan_motor.ajan_tam_uygunluk_denetimi(m, df_denetim, duzeltmeler, yeni_hesaplar)
     yaprak_sim = sim_df[sim_df["Seviye"] == "Muavin/Detay"].copy()
@@ -935,46 +761,56 @@ def sayfa_mizan_hakimi(ayar: dict) -> None:
 
     oran_df = pd.DataFrame(oranlar)
     oran_renk = {
-        "UYGUN": "background-color:#153a20;color:#a0e0b0;font-weight:600;",
-        "RİSKLİ": "background-color:#333015;color:#f0e080;font-weight:500;",
-        "KRİTİK": "background-color:#3a1a1a;color:#ffb0b0;font-weight:600;",
-        "HESAPLANAMADI": "background-color:#16254a;color:#7f92b0;",
+        "UYGUN": "background-color: #123326; color: #A7F3D0; font-weight: 600;",
+        "RİSKLİ": "background-color: #33301A; color: #FDE68A; font-weight: 600;",
+        "KRİTİK": "background-color: #3B1D24; color: #FECACA; font-weight: 600;",
+        "HESAPLANAMADI": "background-color: #1B2740; color: #94A3B8;",
     }
 
     def _oran_renk(row):
         return [oran_renk.get(row["Durum"], "")] * len(row)
 
-    st.markdown("#### Düzeltme Sonrası Finansal Oranlar")
+    eksik_oranlar = oran_df[oran_df["Durum"] != "UYGUN"]
+    uygun_sayisi = len(oran_df) - len(eksik_oranlar)
+    st.subheader("Düzeltme sonrası finansal oranlar", icon=":material/query_stats:")
     st.dataframe(
-        oran_df.style.apply(_oran_renk, axis=1).format(
-            {"Değer": "{:,.2f}", "Eşik": "{:,.2f}"}, na_rep="-"),
+        oran_df.style.apply(_oran_renk, axis=1).format({"Değer": "{:,.2f}", "Eşik": "{:,.2f}"}, na_rep="-"),
         width="stretch",
         hide_index=True,
+        alt=(
+            f"Düzeltme sonrası {len(oran_df)} finansal orandan {uygun_sayisi} tanesi uygun; "
+            f"{len(eksik_oranlar)} tanesi eşik dışında veya hesaplanamadı."
+        ),
     )
     st.download_button(
-        "Finansal Oranları İndir (CSV)",
+        "Finansal oranları indir (CSV)",
         oran_df.to_csv(index=False, sep=";").encode("utf-8-sig"),
         "Finansal_Oranlar.csv",
         "text/csv",
+        icon=":material/download:",
         width="stretch",
     )
 
-    eksik_oranlar = oran_df[oran_df["Durum"] != "UYGUN"]
     if eksik_oranlar.empty:
-        st.success("Tüm finansal oranlar eşik değerlerini karşılıyor.")
+        st.success("Tüm finansal oranlar eşik değerlerini karşılıyor.", icon=":material/check_circle:")
     else:
-        st.warning("Eşiği karşılamayan oranlar: " + " | ".join(f"{r['Oran']} ({r['Durum']})" for _, r in eksik_oranlar.iterrows()))
+        st.warning(
+            "Eşiği karşılamayan oranlar: "
+            + " | ".join(f"{r['Oran']} ({r['Durum']})" for _, r in eksik_oranlar.iterrows()),
+            icon=":material/warning:",
+        )
 
-    st.markdown("#### Denetim Ajanı Uygunluk Özeti")
+    st.subheader("Denetim ajanı uygunluk özeti", icon=":material/verified_user:")
     o1, o2, o3, o4 = st.columns(4)
-    kart(o1, "TDHP Uygunluk", "Tam" if rapor.get("tdhp_uygun") else "Eksik kayıt var")
-    kart(o2, "E-Defter Uygunluk", "Hazır" if rapor.get("edefter_uygun") else "Manuel kayıt bekliyor")
-    kart(o3, "Banka Uygunluk", "Uygun" if rapor.get("banka_uygun") else "Kaldıraç/cari oran sınırda")
-    kart(o4, "Otomatik Mahsup", f"{rapor.get('duzeltilen_fis_sayisi', 0)} fiş")
+    kart(o1, "TDHP uygunluk", "Tam" if rapor.get("tdhp_uygun") else "Eksik kayıt var")
+    kart(o2, "E-Defter uygunluk", "Hazır" if rapor.get("edefter_uygun") else "Manuel kayıt bekliyor")
+    kart(o3, "Banka uygunluk", "Uygun" if rapor.get("banka_uygun") else "Kaldıraç veya cari oran sınırda")
+    kart(o4, "Otomatik mahsup", f"{rapor.get('duzeltilen_fis_sayisi', 0)} fiş")
 
 
 # ============================================================ luca entegrasyonu
 def _fis_uretici_bul():
+    """Eski imzayla fiş üreten bir fonksiyon varsa onu döndürür (ileriye dönük uyumluluk)."""
     for mod in (luca, kurgan_motor):
         for ad in ("fisleri_olustur", "fis_olustur", "mahsup_fisleri_olustur", "fisleri_hazirla", "fis_uret"):
             fn = getattr(mod, ad, None)
@@ -983,89 +819,191 @@ def _fis_uretici_bul():
     return None
 
 
+def _luca_mahsup_fisleri(ayar: dict | None) -> tuple[pd.DataFrame | None, str]:
+    """Denetimde üretilen düzeltme fişlerinden Luca'ya aktarılabilir mahsup fişi tablosu üretir."""
+    duzeltmeler = st.session_state.get("duzeltmeler", {}) or {}
+    bulgu_df = st.session_state.get("bulgu_df")
+    aktif = None
+    if bulgu_df is not None and not bulgu_df.empty and "Bulgu No" in bulgu_df.columns:
+        aktif = set(pd.to_numeric(bulgu_df["Bulgu No"], errors="coerce").dropna().astype(int))
+    fisler: list[tuple[int, dict]] = []
+    for b_no, d in duzeltmeler.items():
+        try:
+            no = int(b_no)
+        except (TypeError, ValueError):
+            continue
+        if aktif is not None and no not in aktif:
+            continue
+        satirlar = d.get("satirlar") or []
+        if not satirlar:
+            continue
+        fisler.append((no, {
+            "aciklama": str(d.get("aciklama") or ""),
+            "satirlar": [
+                {
+                    "kod": str(s["kod"]),
+                    "ad": str(s.get("ad") or ""),
+                    "borc": round(float(s.get("borc") or 0.0), 2),
+                    "alacak": round(float(s.get("alacak") or 0.0), 2),
+                }
+                for s in satirlar
+            ],
+        }))
+    fisler.sort(key=lambda x: x[0])
+    if not fisler:
+        return None, "Bu denetimde mahsup fişine dönüşecek düzeltme kaydı yok."
+    tablo, durum = luca.fis_df_olustur(
+        [f for _, f in fisler],
+        date.today(),
+        ayar or {},
+        ogren.prompt_metni(),
+        st.session_state.get("muk_ad", ""),
+        st.session_state.get("muk_vkn", ""),
+    )
+    return tablo, durum
+
+
 def sayfa_luca(ayar: dict | None = None) -> None:
     hero("Luca Entegrasyonu", "Hesap planı aktarımı ve mahsup fişleri.")
     ustad_yonlendir("luca", ayar)
     if st.session_state.get("mizan") is None:
-        st.info("Önce Kurgan Motoru sekmesinde bir mizan denetleyin.")
+        st.info("Önce Kurgan ajanı sekmesinde bir mizan denetleyin.", icon=":material/info:")
         return
 
+    mizan = st.session_state["mizan"]
     yeni_h = st.session_state.get("yeni_hesaplar", {}) or {}
 
-    st.markdown("### 1. Luca Hesap Planı Aktarımı")
+    st.subheader("1 · Luca hesap planı aktarımı", icon=":material/file_download:")
     if yeni_h:
-        hp_df = pd.DataFrame(
-            [{"Hesap Kodu": str(k), "Hesap Adı": str(v)}
-             for k, v in sorted(yeni_h.items(), key=lambda kv: str(kv[0]))]
+        try:
+            hp_df = luca.hesap_plani_df(yeni_h, getattr(mizan, "kodlar", None) or set())
+        except Exception:
+            hp_df = pd.DataFrame(
+                [{"Hesap Kodu*": str(k), "Hesap Adı*": str(v)}
+                 for k, v in sorted(yeni_h.items(), key=lambda kv: str(kv[0]))]
+            )
+        st.dataframe(
+            hp_df,
+            width="stretch",
+            hide_index=True,
+            alt=f"Luca'ya aktarılacak {len(hp_df)} yeni hesap: hesap kodu ve hesap adı.",
         )
-        st.dataframe(hp_df, width="stretch", hide_index=True)
+        try:
+            hp_csv = luca.hesap_plani_csv(hp_df)
+        except Exception:
+            hp_csv = hp_df.to_csv(index=False, sep=";").encode("utf-8-sig")
         st.download_button(
+            "Hesap planını indir (CSV)",
+            hp_csv,
             "Luca_Hesap_Plani_Aktarimi.csv",
-            hp_df.to_csv(index=False, sep=";").encode("utf-8-sig"),
-            "Luca_Hesap_Plani_Aktarimi.csv", "text/csv", width="stretch")
+            "text/csv",
+            icon=":material/download:",
+            width="stretch",
+        )
     else:
-        st.info("Düzeltme için açılması gereken yeni hesap yok.")
+        st.caption("Düzeltme için açılması gereken yeni hesap yok.")
 
-    st.markdown("### 2. Mahsup Fişleri")
+    st.subheader("2 · Mahsup fişleri", icon=":material/receipt_long:")
     st.session_state.setdefault("muk_ad", "")
     st.session_state.setdefault("muk_vkn", "")
     st.session_state.setdefault("muk_donem", "")
-    m1, m2, m3 = st.columns([2, 2, 1])
-    m1.text_input("Mükellef Adı / Ünvanı", key="muk_ad")
-    m2.text_input("Vergi / TC Kimlik No", key="muk_vkn")
+    m1, m2, m3 = st.columns([2, 2, 1], vertical_alignment="bottom")
+    m1.text_input("Mükellef adı veya ünvanı", key="muk_ad")
+    m2.text_input("Vergi veya TC kimlik numarası", key="muk_vkn")
     m3.text_input("Dönem", key="muk_donem", placeholder="2026")
 
-    if st.button("Fişleri Oluştur", type="primary", width="stretch"):
+    if st.button("Fişleri oluştur", type="primary", icon=":material/receipt_long:", width="stretch", key="fis_olustur"):
+        st.session_state.pop("fis_dogrulama", None)
         uretici = _fis_uretici_bul()
-        if uretici is None:
-            st.error("Fiş üretme fonksiyonu bulunamadı.")
-        else:
+        sonuc = None
+        durum = ""
+        hata_oldu = False
+        try:
             with st.spinner("Mahsup fişleri hazırlanıyor..."):
-                sonuc = None
-                for deneme in (
-                    lambda: uretici(st.session_state["mizan"], st.session_state.get("duzeltmeler", {}),
-                                    st.session_state.get("yeni_hesaplar", {})),
-                    lambda: uretici(st.session_state["mizan"]),
-                    lambda: uretici(),
-                ):
-                    try:
-                        sonuc = deneme()
-                        break
-                    except TypeError:
-                        continue
-                    except Exception as e:
-                        st.error(f"Fiş üretilirken hata: {e}")
-                        sonuc = None
-                        break
-            if isinstance(sonuc, pd.DataFrame):
+                if uretici is not None:
+                    for deneme in (
+                        lambda: uretici(mizan, st.session_state.get("duzeltmeler", {}), yeni_h),
+                        lambda: uretici(mizan),
+                        lambda: uretici(),
+                    ):
+                        try:
+                            sonuc = deneme()
+                            break
+                        except TypeError:
+                            continue
+                else:
+                    sonuc, durum = _luca_mahsup_fisleri(ayar)
+        except Exception as e:
+            hata_oldu = True
+            st.error(f"Fişler hazırlanırken hata oluştu: {e}", icon=":material/error:")
+        if not hata_oldu:
+            if isinstance(sonuc, pd.DataFrame) and not sonuc.empty:
                 st.session_state["fis_df"] = sonuc
                 st.session_state["fis_orj"] = sonuc.copy()
-            elif isinstance(sonuc, (list, tuple)):
+                if set(luca.FIS_SUTUNLARI).issubset(sonuc.columns):
+                    st.session_state["fis_dogrulama"] = list(luca.dogrula(sonuc))
+                if durum:
+                    st.toast(durum, icon=":material/receipt_long:")
+            elif isinstance(sonuc, (list, tuple)) and sonuc:
                 df = pd.DataFrame(list(sonuc))
                 st.session_state["fis_df"] = df
                 st.session_state["fis_orj"] = df.copy()
-            elif sonuc is not None:
-                st.warning("Fiş üretici tablo döndürmedi.")
+            else:
+                st.info(durum or "Fiş üretici bir tablo döndürmedi.", icon=":material/info:")
 
     fis_df = st.session_state.get("fis_df")
     if fis_df is not None and not fis_df.empty:
         fis_sayisi = fis_df["Fiş No"].nunique() if "Fiş No" in fis_df.columns else len(fis_df)
         st.markdown(f"**{fis_sayisi} adet mahsup fişi hazır.**")
-        st.dataframe(fis_df, width="stretch", hide_index=True, height=380)
+        luca_sutunlari = set(luca.FIS_SUTUNLARI).issubset(fis_df.columns)
+        st.dataframe(
+            fis_df,
+            width="stretch",
+            hide_index=True,
+            height=380,
+            column_config=(
+                {
+                    "Fiş Tarihi": st.column_config.DateColumn("Fiş Tarihi", format="DD.MM.YYYY"),
+                    "Evrak Tarihi": st.column_config.DateColumn("Evrak Tarihi", format="DD.MM.YYYY"),
+                    "Borç": st.column_config.NumberColumn("Borç", format="%.2f"),
+                    "Alacak": st.column_config.NumberColumn("Alacak", format="%.2f"),
+                }
+                if luca_sutunlari
+                else None
+            ),
+            alt=f"{fis_sayisi} adet mahsup fişinin hesap satırları ve tutarları.",
+        )
+        hatalar = st.session_state.get("fis_dogrulama") or []
+        if hatalar:
+            with st.expander(f"Luca doğrulama uyarıları ({len(hatalar)})", icon=":material/warning:"):
+                st.markdown("\n".join(f"- {h}" for h in hatalar[:25]))
+        elif luca_sutunlari:
+            st.caption("Luca doğrulaması: borç-alacak dengesi ve zorunlu alanlar uygun.")
         b1, b2 = st.columns(2)
-        b1.download_button("Luca_Fis_Aktarimi.csv",
-                           fis_df.to_csv(index=False, sep=";").encode("utf-8-sig"),
-                           "Luca_Fis_Aktarimi.csv", "text/csv", width="stretch")
         try:
-            from io import BytesIO
-            tampon = BytesIO()
-            fis_df.to_excel(tampon, index=False)
-            b2.download_button("Luca_Fis_Aktarimi.xlsx", tampon.getvalue(),
-                               "Luca_Fis_Aktarimi.xlsx",
-                               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                               width="stretch")
+            csv_verisi = luca.fis_csv(fis_df)
+        except Exception:
+            csv_verisi = fis_df.to_csv(index=False, sep=";").encode("utf-8-sig")
+        b1.download_button(
+            "Fişleri CSV indir",
+            csv_verisi,
+            "Luca_Fis_Aktarimi.csv",
+            "text/csv",
+            icon=":material/download:",
+            width="stretch",
+        )
+        try:
+            xlsx_verisi = luca.fis_xlsx(fis_df)
+            b2.download_button(
+                "Fişleri Excel indir",
+                xlsx_verisi,
+                "Luca_Fis_Aktarimi.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                icon=":material/download:",
+                width="stretch",
+            )
         except Exception as e:
-            b2.caption(f"Excel üretilemedi ({e}); CSV kullanın.")
+            b2.caption(f"Excel üretilemedi ({e}); CSV dosyasını kullanabilirsiniz.")
 
 
 # ============================================================ sürekli öğrenme
@@ -1078,10 +1016,9 @@ def sayfa_ogrenme(ayar: dict | None = None) -> None:
     except Exception:
         s = {}
     m1, m2, m3 = st.columns(3)
-    metrik(m1, s.get("kural", 0), "Kalıcı Kural")
-    metrik(m2, s.get("bulgu", 0), "Toplam Bulgu")
-    metrik(m3, s.get("mevzuat", 0), "Mevzuat Kaynağı")
-    st.write("")
+    metrik(m1, s.get("kural", 0), "Kalıcı kural")
+    metrik(m2, s.get("bulgu", 0), "Toplam bulgu")
+    metrik(m3, s.get("mevzuat", 0), "Mevzuat kaynağı")
 
     kural_verisi = None
     for ad in ("kural_listesi", "tum_kurallar", "kurallari_getir", "kurallari", "kurallar"):
@@ -1094,6 +1031,8 @@ def sayfa_ogrenme(ayar: dict | None = None) -> None:
             continue
         if kural_verisi is not None:
             break
+    if kural_verisi is None:
+        kural_verisi = db.kurallar()
 
     if isinstance(kural_verisi, pd.DataFrame):
         goster_df = kural_verisi
@@ -1107,54 +1046,206 @@ def sayfa_ogrenme(ayar: dict | None = None) -> None:
     else:
         goster_df = pd.DataFrame()
 
-    st.markdown("#### Öğrenilen Kalıcı Kurallar")
-    if not goster_df.empty:
-        st.dataframe(goster_df, width="stretch", hide_index=True, height=300)
+    st.subheader("Öğrenilen kalıcı kurallar", icon=":material/rule:")
+    if goster_df.empty:
+        st.caption(
+            "Henüz kayıtlı kural yok. Kurgan ajanı sekmesindeki bulgu tablosunu düzenleyip "
+            "kalıcı kural olarak öğretebilirsiniz."
+        )
     else:
-        st.info("Henüz kayıtlı kural yok. Kurgan Motoru sekmesinde bulgu tablosunu düzenleyip kalıcı kural olarak öğretebilirsiniz.")
+        kural_tablo = goster_df.copy()
+        if "id" in kural_tablo.columns:
+            kural_tablo.insert(0, "Sil", _KURAL_SIL_ETIKETI)
+            etiketler = {
+                "kural_metni": "Kural", "kaynak": "Kaynak", "hesap_kodu": "Hesap kodu",
+                "alan": "Alan", "eski_deger": "Eski değer", "yeni_deger": "Yeni değer",
+                "olusturma": "Kayıt zamanı",
+            }
+            sutun_ayari = {
+                "Sil": st.column_config.ButtonColumn(
+                    "İşlem", type="tertiary", key="kural_sil_click", help="Bu kuralı sil", pinned=True
+                ),
+            }
+            for anahtar, etiket in etiketler.items():
+                if anahtar in kural_tablo.columns:
+                    sutun_ayari[anahtar] = (
+                        st.column_config.TextColumn(etiket, width="large") if anahtar == "kural_metni"
+                        else st.column_config.TextColumn(etiket)
+                    )
+            sutun_sirasi = [c for c in ["Sil", *etiketler] if c in kural_tablo.columns]
+            st.dataframe(
+                kural_tablo,
+                width="stretch",
+                hide_index=True,
+                height=min(440, 40 + 35 * len(kural_tablo)),
+                column_order=sutun_sirasi,
+                column_config=sutun_ayari,
+                alt=f"Öğrenilen {len(kural_tablo)} kalıcı kural: kural metni, kaynak, hesap kodu ve değişen alan bilgileri.",
+            )
+            tiklama = st.session_state.get("kural_sil_click")
+            if tiklama is not None:
+                try:
+                    satir = int(tiklama["row"] if isinstance(tiklama, dict) else tiklama.row)
+                    kural_id = int(kural_tablo.iloc[satir]["id"])
+                    db.kural_sil(kural_id)
+                    st.toast("Kural silindi.", icon=":material/delete:")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Kural silinemedi: {e}", icon=":material/error:")
 
-    st.markdown("#### AI Prompt Hafızası")
+            with st.expander("Tüm kuralları sil", icon=":material/delete_forever:"):
+                st.caption("Bu işlem geri alınamaz; tüm kalıcı kurallar silinir.")
+                onay = st.checkbox("Tüm kuralları silmek istediğimi onaylıyorum", key="kural_toplu_sil_onay")
+                if st.button("Tüm kuralları sil", icon=":material/delete:", disabled=not onay, key="kural_toplu_sil"):
+                    for kid in kural_tablo["id"].tolist():
+                        db.kural_sil(int(kid))
+                    st.session_state.pop("kural_toplu_sil_onay", None)
+                    st.toast("Tüm kurallar silindi.", icon=":material/delete:")
+                    st.rerun()
+        else:
+            st.dataframe(
+                kural_tablo,
+                width="stretch",
+                hide_index=True,
+                alt=f"Öğrenilen {len(kural_tablo)} kalıcı kural.",
+            )
+
+    st.subheader("AI prompt hafızası", icon=":material/psychology:")
     try:
         metin = (ogren.prompt_metni() or "").strip()
     except Exception as e:
         metin = ""
-        st.warning(f"Prompt hafızası okunamadı: {e}")
+        st.warning(f"Prompt hafızası okunamadı: {e}", icon=":material/warning:")
     if metin:
         st.code(metin, language="markdown")
-        st.download_button("Kural Hafızasını İndir (TXT)", metin.encode("utf-8-sig"),
-                           "Ogrenilmis_Kurallar.txt", "text/plain", width="stretch")
+        st.download_button(
+            "Kural hafızasını indir (TXT)",
+            metin.encode("utf-8-sig"),
+            "Ogrenilmis_Kurallar.txt",
+            "text/plain",
+            icon=":material/download:",
+            width="stretch",
+        )
     else:
-        st.caption("Prompt hafızası boş.")
+        st.caption("Henüz AI'ya öğretilmiş bir kural yok.")
 
-    st.markdown("#### Yönetim")
-    y1, y2 = st.columns(2)
-    if y1.button("Listeyi Yenile", width="stretch"):
-        st.rerun()
-    silici = None
-    for ad in ("kurallari_sifirla", "kurallari_sil", "sifirla", "temizle"):
-        fn = getattr(ogren, ad, None)
-        if callable(fn):
-            silici = fn
-            break
-    if silici is not None:
-        if y2.button("Tüm Kuralları Sil", width="stretch", type="secondary"):
-            try:
-                silici()
-                st.success("Kural hafızası temizlendi.")
-                st.rerun()
-            except Exception as e:
-                st.error(f"Silinemedi: {e}")
+
+# ============================================================ mükellef arşivi
+def _arsiv_sil_tiklandi(kayit_id: int) -> None:
+    """Arşiv kaydını siler ve seçim kutusunu kalan ilk kayda kaydırır (widget callback'i)."""
+    db.gecmis_sil(int(kayit_id))
+    st.session_state.pop(f"arsiv_sil_onay_{int(kayit_id)}", None)
+    kalan = db.gecmis()
+    if kalan.empty:
+        st.session_state.pop("arsiv_kayit_sec", None)
     else:
-        y2.caption("Toplu silme desteği tanımlı değil.")
+        st.session_state["arsiv_kayit_sec"] = int(kalan["id"].iloc[0])
+    st.toast("Denetim kaydı silindi.", icon=":material/delete:")
+
+
+def sayfa_gecmis(ayar: dict | None = None) -> None:
+    hero("Mükellef Arşivi", "Geçmiş denetim kayıtlarını inceleyin, bulguları indirin veya kaydı silin.")
+    ustad_yonlendir("gecmis", ayar)
+
+    g = db.gecmis()
+    if g.empty:
+        st.info(
+            "Henüz kayıtlı denetim yok. Kurgan ajanı sekmesinde bir mizan denetleyip **Geçmişe kaydet** butonunu kullanın.",
+            icon=":material/folder_open:",
+        )
+        return
+
+    goster = _gecmis_goster(g)
+    riskler = pd.to_numeric(goster["risk_skoru"], errors="coerce").dropna()
+    bulgular = pd.to_numeric(goster["bulgu_sayisi"], errors="coerce").fillna(0)
+    dolu_mukellefler = goster.loc[goster["mukellef"].str.strip() != "", "mukellef"]
+    m = st.columns(4)
+    metrik(m[0], len(goster), "Kayıtlı denetim")
+    metrik(m[1], int(dolu_mukellefler.nunique()), "Mükellef")
+    metrik(m[2], int(bulgular.sum()), "Bulgu sayısı")
+    metrik(m[3], f"{(riskler.mean() if not riskler.empty else 0):.0f}/100", "Risk ortalaması")
+
+    st.subheader("Denetim kayıtları", icon=":material/history:")
+    st.dataframe(
+        goster,
+        width="stretch",
+        hide_index=True,
+        height=min(320, 40 + 35 * len(goster)),
+        column_order=_GECMIS_SUTUN_SIRASI,
+        column_config=_gecmis_sutun_ayari(),
+        alt=(
+            f"Mükellef arşivi: {len(goster)} kayıtlı denetimin mükellefi, dönemi, dosyası, "
+            "risk skoru, bulgu sayısı ve kayıt zamanı."
+        ),
+    )
+
+    st.subheader("Kayıt incele", icon=":material/find_in_page:")
+    kayitlar = goster.set_index("id")
+    secenekler = [int(i) for i in goster["id"].tolist()]
+
+    def _kayit_etiketi(kayit_id: int) -> str:
+        r = kayitlar.loc[kayit_id]
+        donem = f" · {r['donem']}" if str(r["donem"]).strip() else ""
+        return f"{r['mukellef'] or 'Adsız mükellef'}{donem} · {r['dosya_adi']} ({r['olusturma']})"
+
+    secilen = st.selectbox(
+        "İncelenecek denetim kaydını seçin",
+        secenekler,
+        format_func=_kayit_etiketi,
+        key="arsiv_kayit_sec",
+    )
+    satir = kayitlar.loc[int(secilen)]
+    risk_degeri = float(satir["risk_skoru"]) if pd.notna(satir["risk_skoru"]) else 0.0
+    bulgu_sayisi = int(satir["bulgu_sayisi"]) if pd.notna(satir["bulgu_sayisi"]) else 0
+    st.markdown(
+        f"**{satir['mukellef'] or 'Adsız mükellef'}** · Dönem: {satir['donem'] or '—'} · "
+        f"Dosya: {satir['dosya_adi'] or '—'} · Risk skoru: {risk_degeri:.1f}/100 · Bulgu: {bulgu_sayisi}"
+    )
+
+    detay = db.gecmis_detay(int(secilen))
+    if detay.empty:
+        st.caption("Bu kayıtta saklanmış bulgu satırı yok.")
+    else:
+        st.dataframe(
+            detay,
+            width="stretch",
+            hide_index=True,
+            height=min(420, 40 + 35 * len(detay)),
+            alt=f"{satir['mukellef'] or 'Adsız mükellef'} denetimine ait {len(detay)} bulgu kaydı.",
+        )
+        st.download_button(
+            "Bulgu tablosunu indir (CSV)",
+            detay.to_csv(index=False, sep=";").encode("utf-8-sig"),
+            f"Denetim_{int(secilen)}_Bulgulari.csv",
+            "text/csv",
+            icon=":material/download:",
+        )
+
+    with st.expander("Kaydı sil", icon=":material/delete_forever:"):
+        st.caption("Bu işlem kaydı ve içindeki bulgu tablosunu kalıcı olarak siler.")
+        onay = st.checkbox(
+            "Seçili kaydı silmek istediğimi onaylıyorum",
+            key=f"arsiv_sil_onay_{int(secilen)}",
+        )
+        if st.button(
+            "Seçili kaydı sil",
+            icon=":material/delete:",
+            disabled=not onay,
+            key=f"arsiv_sil_{int(secilen)}",
+            on_click=_arsiv_sil_tiklandi,
+            args=(int(secilen),),
+        ):
+            pass  # Silme işi ve sonraki seçimin ayarlanması callback içinde yapılır.
 
 
 # ============================================================ yedek sayfa koruması
 def __getattr__(name: str):
+    """app.py'nin çağırdığı tanımsız sayfa fonksiyonları uygulamayı çökertmesin."""
     if name.startswith("sayfa_"):
         def _yedek_sayfa(ayar: dict | None = None, *args, **kwargs) -> None:
-            ad = name.replace("sayfa_", "").replace("_", " ").title()
-            hero(ad, "Bu ekran henüz yeniden oluşturulmadı.")
-            st.info(f"`{name}` fonksiyonu tanımlı değil. Diğer sekmeleri kullanabilirsiniz.")
+            ad = name.replace("sayfa_", "").replace("_", " ").capitalize()
+            hero(ad, "Bu ekran henüz oluşturulmadı.")
+            st.info(f"`{name}` fonksiyonu tanımlı değil. Diğer sekmeleri kullanabilirsiniz.", icon=":material/info:")
         _yedek_sayfa.__name__ = name
         return _yedek_sayfa
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

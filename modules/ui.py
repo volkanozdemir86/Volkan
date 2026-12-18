@@ -1,4 +1,4 @@
-"""Streamlit arayüzü: kurumsal tema, bileşenler, ÜSTAD denetmen rehberi ve ekranlar."""
+"""Streamlit arayüzü: lüks kurumsal tema, 3B derinlikli bileşenler, ÜSTAD rehberi."""
 from __future__ import annotations
 import streamlit.components.v1 as components
 
@@ -21,184 +21,193 @@ footer {visibility: hidden;}
 [data-testid="stToolbar"] {visibility: hidden;}
 [data-testid="stDecoration"] {visibility: hidden;}
 
-/* ---- KURUMSAL ZEMİN ---- */
 .stApp {
-    background-color: #0b0f14;
+    background: radial-gradient(circle at 15% 10%, #13203a 0%, #0a1020 55%, #05070d 100%);
+    background-attachment: fixed;
 }
 
-/* ---- HERO / BAŞLIK ---- */
+/* ---- HERO (derinlikli) ---- */
 .hero {
-    background: #111820;
-    border: 1px solid #1e2a36;
-    border-left: 4px solid #b8942e;
-    color: #e8edf2;
-    padding: 22px 28px;
-    border-radius: 6px;
-    margin-bottom: 18px;
+    background: linear-gradient(135deg, #101b33 0%, #16254a 55%, #1d2f5c 100%);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    border-left: 5px solid #d4af37;
+    color: #eef2f8;
+    padding: 24px 30px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 3px 10px rgba(212,175,55,0.10), inset 0 1px 0 rgba(255,255,255,0.06);
 }
 .hero h1 {
     margin: 0;
-    font-size: 1.55rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: #e8edf2;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #f3e7c2;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
 }
 .hero p {
     margin: 6px 0 0;
-    color: #8b9aab;
-    font-size: 0.92rem;
+    color: #93a4c0;
+    font-size: 0.94rem;
 }
 
-/* ---- ÜSTAD KUTUSU ---- */
+/* ---- ÜSTAD ---- */
 .ustad-box {
-    background: #111820;
-    border: 1px solid #1e2a36;
-    border-left: 3px solid #b8942e;
-    border-radius: 6px;
-    padding: 14px 20px;
-    margin-bottom: 16px;
-    color: #c8d3de;
+    background: linear-gradient(135deg, #0e1a30 0%, #14254a 100%);
+    border: 1px solid rgba(212,175,55,0.22);
+    border-left: 4px solid #d4af37;
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-bottom: 18px;
+    color: #dbe4f2;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
 }
 .ustad-title {
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: #b8942e;
-    letter-spacing: 0.4px;
-    margin-bottom: 4px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #e3c76a;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
 }
 .ustad-text {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     line-height: 1.55;
-    color: #a8b6c4;
+    color: #b6c4dc;
 }
 
-/* ---- KARTLAR ---- */
+/* ---- KARTLAR (cam efekti, derinlik) ---- */
 .kart {
-    background: #111820;
-    border: 1px solid #1e2a36;
-    border-radius: 6px;
-    padding: 16px 18px;
+    background: linear-gradient(160deg, rgba(22,37,74,0.85) 0%, rgba(14,26,48,0.9) 100%);
+    border: 1px solid rgba(120,145,190,0.22);
+    border-radius: 12px;
+    padding: 18px 20px;
     height: 100%;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.kart:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212,175,55,0.55);
+    box-shadow: 0 22px 46px rgba(0,0,0,0.65), 0 0 20px rgba(212,175,55,0.18);
 }
 .kart h4 {
-    margin: 0 0 4px;
-    color: #d4c5a0;
-    font-weight: 600;
-    font-size: 0.95rem;
+    margin: 0 0 6px;
+    color: #f0d98a;
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 0.3px;
 }
 .kart p {
     margin: 0;
-    color: #8b9aab;
-    font-size: 0.86rem;
-    line-height: 1.45;
+    color: #a9b8d0;
+    font-size: 0.87rem;
+    line-height: 1.5;
 }
 
-/* ---- METRİK KUTULARI ---- */
+/* ---- METRİK ---- */
 .metrik {
-    background: #111820;
-    border: 1px solid #1e2a36;
-    border-radius: 6px;
-    padding: 14px 18px;
-    color: #c8d3de;
+    background: linear-gradient(155deg, #12203a 0%, #0c1528 100%);
+    border: 1px solid rgba(120,145,190,0.22);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: #dbe4f2;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.metrik:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.65), 0 0 18px rgba(212,175,55,0.15);
 }
 .metrik .d {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: #d4c5a0;
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #f0d98a;
+    text-shadow: 0 2px 14px rgba(212,175,55,0.25);
     font-variant-numeric: tabular-nums;
 }
 .metrik .e {
-    color: #6b7d8f;
-    font-size: 0.78rem;
+    color: #8798b5;
+    font-size: 0.8rem;
     letter-spacing: 0.4px;
-    margin-top: 2px;
+    margin-top: 3px;
 }
 
 /* ---- KENAR ÇUBUĞU ---- */
 [data-testid="stSidebar"] {
-    background: #0d1218;
-    border-right: 1px solid #1a232e;
+    background: linear-gradient(180deg, #081020 0%, #0d1a33 100%);
+    border-right: 1px solid rgba(120,145,190,0.18);
+    box-shadow: inset -1px 0 0 rgba(255,255,255,0.03);
 }
-[data-testid="stSidebar"] * {
-    color: #b8c5d2 !important;
-}
+[data-testid="stSidebar"] * { color: #c4d0e4 !important; }
 [data-testid="stSidebar"] input,
 [data-testid="stSidebar"] [data-baseweb="select"] * {
-    color: #e8edf2 !important;
-    background: #151d26 !important;
-}
-[data-testid="stSidebar"] .stSelectbox label,
-[data-testid="stSidebar"] .stTextInput label,
-[data-testid="stSidebar"] .stSlider label {
-    color: #6b7d8f !important;
-    font-size: 0.82rem !important;
+    color: #eef2f8 !important;
+    background: #0e1a30 !important;
+    border-color: rgba(120,145,190,0.3) !important;
 }
 
-/* ---- SEKMELER: SADE, DÜZ, TEK VURGU ---- */
+/* ---- SEKMELER (altın çizgili, lüks) ---- */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 0;
-    background: transparent;
-    border-bottom: 1px solid #1e2a36;
-    padding: 0;
-    border-radius: 0;
-    box-shadow: none;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(16,27,51,0.9) 0%, rgba(14,26,48,0.9) 100%);
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(120,145,190,0.18);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
     flex-wrap: wrap;
 }
 .stTabs [data-baseweb="tab"] {
     height: auto !important;
-    min-height: 44px !important;
-    padding: 10px 18px !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 2px solid transparent !important;
-    color: #6b7d8f !important;
-    font-size: 0.92rem !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.2px !important;
-    transition: color 0.15s ease, border-color 0.15s ease !important;
+    min-height: 48px !important;
+    padding: 12px 20px !important;
+    border-radius: 10px !important;
+    background: rgba(255,255,255,0.03) !important;
+    border: 1px solid rgba(120,145,190,0.18) !important;
+    color: #9fb0cd !important;
+    font-size: 0.96rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px !important;
+    transition: all 0.22s ease !important;
 }
 .stTabs [data-baseweb="tab"]:hover {
-    color: #c8d3de !important;
-    background: transparent !important;
-    transform: none !important;
+    background: rgba(212,175,55,0.10) !important;
+    border-color: rgba(212,175,55,0.45) !important;
+    color: #f0d98a !important;
+    transform: translateY(-2px);
 }
 .stTabs [aria-selected="true"] {
-    background: transparent !important;
-    color: #d4c5a0 !important;
-    border-bottom: 2px solid #b8942e !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    background: linear-gradient(135deg, #1d2f5c 0%, #24397a 100%) !important;
+    color: #f3e7c2 !important;
+    border: 1px solid rgba(212,175,55,0.65) !important;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 16px rgba(212,175,55,0.2) !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5) !important;
 }
-.stTabs [data-baseweb="tab-highlight"] {
-    display: none !important;
-}
+.stTabs [data-baseweb="tab-highlight"] { display: none !important; }
 
 /* ---- BUTONLAR ---- */
 .stButton button {
-    background: #151d26;
-    color: #c8d3de;
-    border: 1px solid #2a3846;
-    border-radius: 4px;
-    font-weight: 500;
-    font-size: 0.88rem;
+    background: linear-gradient(135deg, #1a2a4d 0%, #223a6b 100%);
+    color: #f0e6c8;
+    border: 1px solid rgba(212,175,55,0.45);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: all 0.2s ease;
 }
 .stButton button:hover {
-    background: #1c2632;
-    border-color: #b8942e;
-    color: #e8edf2;
+    background: linear-gradient(135deg, #24397a 0%, #2f4a94 100%);
+    border-color: #d4af37;
+    color: #fff6d8;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.55), 0 0 14px rgba(212,175,55,0.28);
 }
 
 /* ---- GENEL METİN ---- */
-h1, h2, h3, h4, h5, h6 {
-    color: #e8edf2 !important;
-}
-p, li, .stMarkdown {
-    color: #a8b6c4;
-}
-.stCaption, caption {
-    color: #6b7d8f !important;
-}
+h1, h2, h3, h4, h5, h6 { color: #eef2f8 !important; }
+p, li, .stMarkdown { color: #b6c4dc; }
+.stCaption, caption { color: #7f92b0 !important; }
 </style>
 """
 
@@ -272,100 +281,133 @@ def hoşgeldin() -> None:
     usd_val, eur_val, gbp_val = kur["usd"], kur["eur"], kur["gbp"]
     altin_val = _altin_bilgisi(usd_val)
 
-    usd_s = f"{usd_val:.4f}" if usd_val > 0 else "—"
-    eur_s = f"{eur_val:.4f}" if eur_val > 0 else "—"
-    gbp_s = f"{gbp_val:.4f}" if gbp_val > 0 else "—"
-    alt_s = f"{altin_val:.2f}" if altin_val > 0 else "—"
+    usd_s = f"{usd_val:.4f} ₺" if usd_val > 0 else "—"
+    eur_s = f"{eur_val:.4f} ₺" if eur_val > 0 else "—"
+    gbp_s = f"{gbp_val:.4f} ₺" if gbp_val > 0 else "—"
+    alt_s = f"{altin_val:.2f} ₺" if altin_val > 0 else "—"
 
     vitrin_html = f"""
     <style>
+      @keyframes ışıkKayması {{
+        0%   {{ background-position: -200% 50%; }}
+        100% {{ background-position: 200% 50%; }}
+      }}
+      @keyframes nefes {{
+        0%,100% {{ transform: translateZ(0) scale(1); }}
+        50%     {{ transform: translateZ(12px) scale(1.015); }}
+      }}
+      @keyframes inceParlama {{
+        0%,100% {{ box-shadow: 0 0 0 rgba(212,175,55,0.0), 0 18px 40px rgba(0,0,0,0.55); }}
+        50%     {{ box-shadow: 0 0 26px rgba(212,175,55,0.35), 0 22px 46px rgba(0,0,0,0.65); }}
+      }}
       body {{ margin:0; padding:0; background:transparent; font-family:'Inter','Segoe UI',sans-serif; }}
-      .kurumsal-kutu {{
-        background: #111820;
-        border: 1px solid #1e2a36;
-        border-radius: 6px;
-        padding: 22px 28px;
+      .sahne {{
+        perspective: 1100px;
+      }}
+      .vitrin {{
+        position: relative;
+        background: linear-gradient(135deg, #0d1730 0%, #16254a 45%, #1f3266 100%);
+        border: 1px solid rgba(212,175,55,0.35);
+        border-radius: 16px;
+        padding: 24px 30px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 24px;
-        color: #e8edf2;
+        gap: 26px;
+        color: #eef2f8;
+        transform-style: preserve-3d;
+        box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 3px 10px rgba(212,175,55,0.12), inset 0 1px 0 rgba(255,255,255,0.07);
+        animation: inceParlama 6s ease-in-out infinite;
+        overflow: hidden;
       }}
-      .sol-blok {{ display:flex; align-items:center; gap:18px; }}
-      .monogram {{
-        width: 58px; height: 58px;
-        border: 1.5px solid #b8942e;
-        border-radius: 4px;
+      .vitrin::before {{
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.07) 45%, transparent 60%);
+        background-size: 200% 100%;
+        animation: ışıkKayması 7s linear infinite;
+        pointer-events: none;
+      }}
+      .sol {{ display:flex; align-items:center; gap:20px; }}
+      .amblem {{
+        width: 70px; height: 70px;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #1a2a52 0%, #0d1730 100%);
+        border: 1.5px solid rgba(212,175,55,0.65);
         display: flex; align-items: center; justify-content: center;
-        font-size: 22px; font-weight: 700; letter-spacing: 2px;
-        color: #d4c5a0;
-        background: #0d1218;
+        font-size: 26px; font-weight: 800; letter-spacing: 2px;
+        color: #f0d98a;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 14px rgba(212,175,55,0.15);
+        animation: nefes 5s ease-in-out infinite;
       }}
       .baslik-blok {{ }}
       .ust-etiket {{
-        font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px;
-        color: #6b7d8f; font-weight: 600; margin-bottom: 4px;
+        font-size: 10.5px; text-transform: uppercase; letter-spacing: 2.2px;
+        color: #c9a94a; font-weight: 700; margin-bottom: 5px;
       }}
       .ana-baslik {{
-        font-size: 20px; font-weight: 600; letter-spacing: 0.3px;
-        color: #e8edf2; line-height: 1.25;
+        font-size: 23px; font-weight: 800; letter-spacing: 0.4px;
+        color: #ffffff; line-height: 1.2;
+        text-shadow: 0 2px 12px rgba(0,0,0,0.6);
       }}
       .alt-baslik {{
-        font-size: 12px; color: #6b7d8f; margin-top: 3px;
+        font-size: 12.5px; color: #93a4c0; margin-top: 4px;
       }}
-      .sag-blok {{ text-align: right; }}
+      .sag {{ text-align: right; }}
       .saat {{
-        font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums;
-        color: #d4c5a0; letter-spacing: 1px; line-height: 1.1;
+        font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums;
+        color: #f0d98a; letter-spacing: 1.5px; line-height: 1.05;
+        text-shadow: 0 2px 14px rgba(212,175,55,0.3);
       }}
-      .tarih {{
-        font-size: 11px; color: #6b7d8f; margin-top: 2px;
-      }}
+      .tarih {{ font-size: 11.5px; color: #93a4c0; margin-top: 4px; font-weight: 600; }}
       .kur-satir {{
         margin-top: 12px;
-        display: flex; align-items: center; gap: 28px;
-        background: #0d1218;
-        border: 1px solid #1a232e;
-        border-radius: 6px;
-        padding: 10px 18px;
-        font-size: 12px;
-        color: #8b9aab;
+        display: flex; align-items: center; gap: 30px;
+        background: linear-gradient(135deg, #0a1226 0%, #142042 100%);
+        border: 1px solid rgba(212,175,55,0.28);
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-size: 12.5px;
+        color: #b6c4dc;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
       }}
-      .kur-item {{ display:flex; align-items:baseline; gap:6px; }}
-      .kur-ad {{ color: #6b7d8f; font-weight: 500; }}
-      .kur-deger {{ color: #d4c5a0; font-weight: 600; font-variant-numeric: tabular-nums; }}
-      .kur-zaman {{ margin-left: auto; color: #6b7d8f; font-size: 11px; }}
+      .kur-item {{ display:flex; align-items:baseline; gap:7px; }}
+      .kur-ad {{ color: #8798b5; font-weight: 600; letter-spacing: 0.3px; }}
+      .kur-deger {{ color: #f0d98a; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }}
+      .kur-zaman {{ margin-left: auto; color: #7f92b0; font-size: 11px; }}
     </style>
 
-    <div class="kurumsal-kutu">
-      <div class="sol-blok">
-        <div class="monogram">VÖ</div>
-        <div class="baslik-blok">
-          <div class="ust-etiket">Mali Denetim Platformu</div>
-          <div class="ana-baslik">Volkan Özdemir</div>
-          <div class="alt-baslik">Tek Düzen Hesap Planı · E-Defter · Kurgan Denetim</div>
+    <div class="sahne">
+      <div class="vitrin">
+        <div class="sol">
+          <div class="amblem">VÖ</div>
+          <div class="baslik-blok">
+            <div class="ust-etiket">Mali Denetim Platformu</div>
+            <div class="ana-baslik">Volkan Özdemir</div>
+            <div class="alt-baslik">Tek Düzen Hesap Planı · E-Defter · Kurgan Denetim</div>
+          </div>
+        </div>
+        <div class="sag">
+          <div class="saat" id="canli-saat">--:--</div>
+          <div class="tarih" id="canli-tarih">Yükleniyor</div>
         </div>
       </div>
-      <div class="sag-blok">
-        <div class="saat" id="canli-saat">--:--</div>
-        <div class="tarih" id="canli-tarih">Yükleniyor</div>
-      </div>
-    </div>
 
-    <div class="kur-satir">
-      <div class="kur-item"><span class="kur-ad">USD/TRY</span><span class="kur-deger">{usd_s}</span></div>
-      <div class="kur-item"><span class="kur-ad">EUR/TRY</span><span class="kur-deger">{eur_s}</span></div>
-      <div class="kur-item"><span class="kur-ad">GBP/TRY</span><span class="kur-deger">{gbp_s}</span></div>
-      <div class="kur-item"><span class="kur-ad">Gram Altın</span><span class="kur-deger">{alt_s}</span></div>
-      <div class="kur-zaman" id="kur-zaman">—</div>
+      <div class="kur-satir">
+        <div class="kur-item"><span class="kur-ad">USD/TRY</span><span class="kur-deger">{usd_s}</span></div>
+        <div class="kur-item"><span class="kur-ad">EUR/TRY</span><span class="kur-deger">{eur_s}</span></div>
+        <div class="kur-item"><span class="kur-ad">GBP/TRY</span><span class="kur-deger">{gbp_s}</span></div>
+        <div class="kur-item"><span class="kur-ad">Gram Altın</span><span class="kur-deger">{alt_s}</span></div>
+        <div class="kur-zaman" id="kur-zaman">—</div>
+      </div>
     </div>
 
     <script>
       function saatGuncelle() {{
         const simdi = new Date();
-        document.getElementById('canli-saat').textContent = simdi.toLocaleTimeString('tr-TR', {{ hour12: false, hour: '2-digit', minute: '2-digit' }});
+        document.getElementById('canli-saat').textContent = simdi.toLocaleTimeString('tr-TR', {{ hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }});
         document.getElementById('canli-tarih').textContent = simdi.toLocaleDateString('tr-TR', {{
-          day: '2-digit', month: 'short', year: 'numeric'
+          day: '2-digit', month: 'long', year: 'numeric', weekday: 'long'
         }});
       }}
       saatGuncelle();
@@ -373,7 +415,7 @@ def hoşgeldin() -> None:
       document.getElementById('kur-zaman').textContent = 'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR', {{ hour12: false, hour: '2-digit', minute: '2-digit' }});
     </script>
     """
-    components.html(vitrin_html, height=150)
+    components.html(vitrin_html, height=195)
 
 
 def hero(baslik: str, alt: str = "") -> None:
@@ -607,7 +649,7 @@ def sayfa_genel_bakis(ayar: dict | None = None) -> None:
                 }
                 g_seri = df_aktif["Hesap Kodu"].astype(str).str.strip().str[0].map(grup_adlari).fillna("Diğer")
                 g_sayim = g_seri.value_counts().rename_axis("Hesap Grubu").reset_index(name="Bulgu")
-                st.bar_chart(g_sayim.set_index("Hesap Grubu"), height=220, color="#b8942e")
+                st.bar_chart(g_sayim.set_index("Hesap Grubu"), height=230, color="#d4af37")
             else:
                 st.success("Riskli bulgu yok.")
 
@@ -797,15 +839,15 @@ def sayfa_mizan_hakimi(ayar: dict) -> None:
     def _satir_renklendir(row):
         durum = row["Denetim Durumu"]
         renk_haritasi = {
-            "Kritik": "background-color: #2a1515; color: #e8a0a0; font-weight: 600;",
-            "Yüksek": "background-color: #2a2015; color: #e8c090; font-weight: 500;",
-            "Orta": "background-color: #2a2815; color: #e0d080;",
-            "Düşük": "background-color: #15202a; color: #90b8e0;",
-            "Yeni Hesap": "background-color: #152a1a; color: #90d0a0; font-weight: 600;",
+            "Kritik": "background-color: #3a1a1a; color: #ffb0b0; font-weight: 600;",
+            "Yüksek": "background-color: #3a2a15; color: #ffd0a0; font-weight: 500;",
+            "Orta": "background-color: #333015; color: #f0e080;",
+            "Düşük": "background-color: #152a3a; color: #a0c8f0;",
+            "Yeni Hesap": "background-color: #153a20; color: #a0e0b0; font-weight: 600;",
         }
         stil = renk_haritasi.get(durum, "")
         if row["Seviye"] in ("Ana Grup", "Ana Hesap") and not stil:
-            stil = "background-color: #151d26; font-weight: 600;"
+            stil = "background-color: #16254a; font-weight: 600;"
         return [stil] * len(row)
 
     st.caption("Kırmızı: Kritik TDHP aykırılığı · Turuncu: Yüksek risk · Sarı: Orta risk · Yeşil: Yeni hesap")
@@ -893,10 +935,10 @@ def sayfa_mizan_hakimi(ayar: dict) -> None:
 
     oran_df = pd.DataFrame(oranlar)
     oran_renk = {
-        "UYGUN": "background-color:#152a1a;color:#90d0a0;font-weight:600;",
-        "RİSKLİ": "background-color:#2a2815;color:#e0d080;font-weight:500;",
-        "KRİTİK": "background-color:#2a1515;color:#e8a0a0;font-weight:600;",
-        "HESAPLANAMADI": "background-color:#151d26;color:#6b7d8f;",
+        "UYGUN": "background-color:#153a20;color:#a0e0b0;font-weight:600;",
+        "RİSKLİ": "background-color:#333015;color:#f0e080;font-weight:500;",
+        "KRİTİK": "background-color:#3a1a1a;color:#ffb0b0;font-weight:600;",
+        "HESAPLANAMADI": "background-color:#16254a;color:#7f92b0;",
     }
 
     def _oran_renk(row):
